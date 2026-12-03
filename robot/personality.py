@@ -77,7 +77,7 @@ class Personality:
             return "a servo is locked (too hot)"
         label, _, sound, keys = G.ALL[name]
         if name == "dance" and bpm:
-            keys = G.dance(bpm=max(70, min(120, float(bpm))))  # (checked in sim at 70-120 BPM)
+            keys = G.adapt(G.dance(bpm=max(70, min(120, float(bpm)))), *G.FIT["dance"])  # (checked in sim at 70-120 BPM)
         lean = self._tilt()
         if lean is None:
             return "no IMU reading"

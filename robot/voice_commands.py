@@ -40,7 +40,7 @@ PHRASES = {
     "tilt": ("gesture", "head_tilt"), "wiggle": ("gesture", "wiggle"), "power pose": ("gesture", "power_pose"),
     "excited": ("gesture", "excited"), "stretch": ("gesture", "stretch"),
     "bird": ("gesture", "bird"), "bird dance": ("gesture", "bird_dance"), "flip": ("gesture", "knee_flip"),
-    "twist": ("gesture", "twisted"), "bird bow": ("gesture", "bird_bow"),
+    "bird bow": ("gesture", "bird_bow"),   # ("twist": robot/gestures.py UNSAFE since Dec 3, 2026)
     "who are you": ("speak", "I am Juan. I am learning to walk."),
     "spin": ("spin",), "victory": ("spin",),
 }

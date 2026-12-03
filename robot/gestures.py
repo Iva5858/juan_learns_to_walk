@@ -8,6 +8,16 @@ anything needing balance on one foot is a trained skill, not a gesture.
 A leg pose is built from its knee bend k with the foot kept flat (hip pitch = ankle = -k/2: the
 three sum to 0, so the sole stays parallel to the torso), plus optional offsets. A negative k bends the
 knee backwards, like a bird's (the "bird" gestures); they reach it through straight legs.
+
+Fitted to the model with joint play (Dec 3, 2026): on the real robot most gestures fell. With the measured
+slack in every joint (biped_v7_mujoco/mjcf/rl_scene_play.xml) the robot doesn't stand flat but rocks onto its
+heels (~10 deg back in sim, 4-6 on the robot), and the gestures as designed fell on 16 of 33 even on the
+nominal robot. Each gesture now plays through adapt() with its FIT: its keyframes moved only `scale` of the
+way from home, `slow` times slower, with a constant forward `lean` (deg); the largest, fastest fit that falls on
+none of 9 robots (nominal + 8 randomized ones that can hold home 6 s; scripts/check_gestures.py). The bird
+gestures fell on 7 of 9 robots or more however slow: in UNSAFE, not offered (balancing on reversed knees with
+this much slack needs a trained skill). Rebuilt at a shallow -15 deg reversed knee, reached straight from home,
+they are back as RISKY (see there).
 """
 import math
 
@@ -55,8 +65,8 @@ EASINGS = {"smooth": smooth, "spring": spring, "snappy": snappy}
 
 
 # ---- the library: name -> (label, description, sound, keyframes) ----
-# Torso tilt allowed when checking in sim (default 15 deg): a bow leans on purpose.
-MAX_TILT = {"bow": 25.0, "deep_bow": 25.0, "look_up": 22.0}
+# Torso tilt allowed when checking in sim, per gesture (default: check_gestures.MAX_TILT from the resting tilt).
+MAX_TILT = {}
 # keyframes: (seconds to get there, target pose, easing)
 def _happy_bounce():
     # Rising fast to straight legs with an overshoot throws the robot (checked in sim); the
@@ -190,74 +200,76 @@ def _stretch():  # tall and leaning back, then a slow deep squat
             (0.8, pose(k=100), "smooth"), (1.4, HOME, "smooth"), (0.3, HOME, "smooth")]
 
 
-# ---- knees bending backwards (k < 0): the home crouch mirrored. Checked in sim like the rest; swapping
-# which knee is reversed (through straight legs or through home) tipped one robot in 7, so it isn't here.
-BIRD = -HOME_KNEE
+# ---- knees bending backwards (k < 0), like a bird's: reached straight from home (the knees pass through 0).
+# With the joints' slack (see the top) the robot rests on its heels; a reversed knee past ~-20 deg moves the
+# weight over the toes and it rocks from one edge of the feet to the other, ~20 deg, which threw it on every
+# robot in sim (the first designs used -46 to -95 deg). From -12 to -18 deg it stays on its heels: 0 falls on 9
+# robots with +-2 deg of lean (+-4 tipped it). BIRD is the working depth; every bird gesture stays near it.
+BIRD = -15.0
+BIRD_LIFT = 4.0     # bounces and sways: the knee moves at most this much either way around BIRD
 
 
-def _into_bird(t=0.9):
-    return [(t, STRAIGHT, "smooth"), (t, pose(k=BIRD), "smooth")]
+def _into_bird(t=2.0):   # straight from home: stopping at straight legs tipped more robots than passing through
+    return [(t, pose(k=BIRD), "smooth")]
 
 
-def _out_of_bird(t=0.9):
-    return [(t, STRAIGHT, "smooth"), (t, HOME, "smooth"), (0.3, HOME, "smooth")]
+def _out_of_bird(t=2.0):
+    return [(t, HOME, "smooth"), (0.5, HOME, "smooth")]
 
 
 def _bird():
     return _into_bird() + [(1.5, pose(k=BIRD), "smooth")] + _out_of_bird()
 
 
-def _bird_deep():
-    return _into_bird() + [(1.0, pose(k=-95), "smooth"), (0.8, pose(k=-95), "smooth"),
+def _bird_deep():  # as deep as it goes: -3 deg more, held longer
+    return _into_bird() + [(1.0, pose(k=BIRD - 3), "smooth"), (1.5, pose(k=BIRD - 3), "smooth"),
                            (1.0, pose(k=BIRD), "smooth")] + _out_of_bird()
 
 
 def _bird_bounce():
     keys = _into_bird()
     for _ in range(4):
-        keys += [(0.3, pose(k=BIRD - 14), "smooth"), (0.3, pose(k=BIRD + 10), "smooth")]
+        keys += [(0.35, pose(k=BIRD - BIRD_LIFT), "smooth"), (0.35, pose(k=BIRD + BIRD_LIFT), "smooth")]
     return keys + [(0.3, pose(k=BIRD), "smooth")] + _out_of_bird()
 
 
 def _knee_flip():  # home -> bird -> home, three times, quicker each time
     keys = []
-    for t in (0.8, 0.6, 0.5):
-        keys += [(t, STRAIGHT, "smooth"), (t, pose(k=BIRD), "smooth"), (0.3, pose(k=BIRD), "smooth"),
-                 (t, STRAIGHT, "smooth"), (t, HOME, "smooth"), (0.3, HOME, "smooth")]
+    for t in (2.0, 1.6, 1.3):
+        keys += [(t, pose(k=BIRD), "smooth"), (0.4, pose(k=BIRD), "smooth"), (t, HOME, "smooth"), (0.4, HOME, "smooth")]
     return keys
 
 
 def _twisted():  # left knee the normal way, right knee reversed
     odd = pose(k=HOME_KNEE, k_right=BIRD)
-    return [(0.9, pose(k=HOME_KNEE, k_right=4), "smooth"), (0.9, odd, "smooth"), (1.5, odd, "smooth"),
-            (0.9, pose(k=HOME_KNEE, k_right=4), "smooth"), (0.9, HOME, "smooth"), (0.3, HOME, "smooth")]
+    return [(2.0, odd, "smooth"), (1.5, odd, "smooth"), (2.0, HOME, "smooth"), (0.3, HOME, "smooth")]
 
 
-def _bird_bow():  # 10 deg of lean came within 0.2 deg of the tilt limit (sim)
-    low = pose(k=-80, lean=7)
+def _bird_bow():
+    low = pose(k=BIRD, lean=2)
     return _into_bird() + [(1.0, low, "smooth"), (0.8, low, "smooth"), (1.0, pose(k=BIRD), "smooth")] + _out_of_bird()
 
 
-def _bird_dance(beats=12, bpm=100):
+def _bird_dance(beats=12, bpm=90):
     beat = 60.0 / bpm
     keys = _into_bird()
     for b in range(beats):
         side = 1 if (b // 2) % 2 == 0 else -1
-        keys += [(beat * 0.45, pose(k=BIRD - 12, sway=3 * side), "snappy"),
-                 (beat * 0.55, pose(k=BIRD + 8, sway=3 * side), "smooth")]
+        keys += [(beat * 0.45, pose(k=BIRD - BIRD_LIFT, sway=2 * side), "snappy"),
+                 (beat * 0.55, pose(k=BIRD + BIRD_LIFT, sway=2 * side), "smooth")]
     return keys + [(0.4, pose(k=BIRD), "smooth")] + _out_of_bird()
 
 
 def _bird_sway():
     keys = _into_bird()
     for _ in range(3):
-        keys += [(0.7, pose(k=BIRD - 6, k_right=BIRD + 6, sway=-1), "smooth"),
-                 (0.7, pose(k=BIRD + 6, k_right=BIRD - 6, sway=1), "smooth")]
+        keys += [(0.8, pose(k=BIRD - 3, k_right=BIRD + 3, sway=-1), "smooth"),
+                 (0.8, pose(k=BIRD + 3, k_right=BIRD - 3, sway=1), "smooth")]
     return keys + [(0.5, pose(k=BIRD), "smooth")] + _out_of_bird()
 
 
 def _bird_look():  # bird crouch, then lean back to look up
-    up = pose(k=-70, lean=-8)
+    up = pose(k=BIRD, lean=-2)
     return _into_bird() + [(0.9, up, "smooth"), (1.0, up, "smooth"), (0.9, pose(k=BIRD), "smooth")] + _out_of_bird()
 
 
@@ -274,6 +286,47 @@ def _shift():  # idle: a slow weight shift to one side and back
     return [(0.8, pose(k=HOME_KNEE + 6, k_right=HOME_KNEE - 6, sway=-2 * side), "smooth"),
             (0.6, pose(k=HOME_KNEE + 6, k_right=HOME_KNEE - 6, sway=-2 * side), "smooth"),
             (0.8, HOME, "smooth")]
+
+
+def adapt(keys, scale=1.0, slow=1.0, lean=0.0):
+    """The keyframes moved only `scale` of the way from home, `slow` times slower, with the hips folded
+    `lean` deg more forward throughout; ending at home (eased in at the same pace)."""
+    out = []
+    for t, p, e in keys:
+        q = {n: HOME[n] + scale * (p[n] - HOME[n]) for n in p}
+        for side in ("left", "right"):
+            q[f"{side}_hip_pitch"] -= lean
+        out.append((t * slow, q, e))
+    return out + [(0.6 * slow, HOME, "smooth"), (0.3, HOME, "smooth")]
+
+
+# name -> (scale, slow, lean): fitted on the model with joint play (scripts/check_gestures.py, Dec 3, 2026)
+FIT = {
+"happy_bounce": (0.75, 1.0, 0.0),
+    "wake_up": (0.5, 1.0, 0.0),
+    "sad": (1.0, 1.0, 4.0),
+    "toe_tap": (1.0, 1.0, -2.0),
+    "bow": (1.0, 1.0, 0.0),
+    "sway": (0.75, 2.0, 2.0),
+    "dance": (1.0, 1.5, 2.0),
+    "squat": (0.75, 2.0, -2.0),
+    "nod": (0.75, 1.0, 0.0),
+    "shake": (1.0, 1.0, 0.0),
+    "look_up": (0.5, 1.0, 6.0),
+    "look_down": (1.0, 1.0, 0.0),
+    "deep_bow": (1.0, 1.0, 0.0),
+    "scared": (1.0, 1.0, 0.0),
+    "tired": (1.0, 1.0, 0.0),
+    "proud": (0.5, 1.0, 2.0),
+    "head_tilt": (0.5, 1.0, 2.0),
+    "wiggle": (1.0, 1.0, 0.0),
+    "power_pose": (0.75, 1.0, 2.0),
+    "excited": (1.0, 1.0, 0.0),
+    "stretch": (0.35, 1.0, 2.0),
+    "settle": (1.0, 1.0, 0.0),
+    "fidget": (0.75, 3.0, 0.0),
+    "shift": (0.75, 1.5, 4.0),
+}
 
 
 GESTURES = {
@@ -298,21 +351,34 @@ GESTURES = {
     "power_pose": ("Power pose", "Wide stance, sinks, holds", "excited", _power_pose()),
     "excited": ("Excited", "Little bounces getting faster", "excited", _excited()),
     "stretch": ("Stretch", "Tall and leaning back, then a slow deep squat", "sleepy", _stretch()),
-    "bird": ("Bird legs", "Knees flip backwards into a bird crouch, hold, flip back", "chirp", _bird()),
-    "bird_deep": ("Deep bird", "A deep squat on backward knees", "curious", _bird_deep()),
-    "bird_bounce": ("Bird bounce", "Bounces on backward knees", "happy", _bird_bounce()),
-    "knee_flip": ("Knee flip", "Knees flip backwards and forwards three times, quicker each time", "excited", _knee_flip()),
-    "twisted": ("Twisted", "One knee bends the normal way, the other backwards", "curious", _twisted()),
-    "bird_bow": ("Bird bow", "A bow on backward knees", "hello", _bird_bow()),
-    "bird_dance": ("Bird dance", "The dance on backward knees", "excited", _bird_dance()),
-    "bird_sway": ("Bird sway", "Rocks side to side on backward knees", "happy", _bird_sway()),
-    "bird_look": ("Bird look", "Bird crouch, then leans back to look up", "curious", _bird_look()),
 }
 IDLE = {
     "settle": ("Settle", "Idle: a small breath-like dip", None, _settle()),
     "fidget": ("Fidget", "Idle: one small toe tap", None, _fidget()),
     "shift": ("Shift", "Idle: slow weight shift and back", None, _shift()),
 }
+# The bird gestures (knees reversed, BIRD): the nominal robot stays up in sim, but 3-4 of 8 randomized robots
+# fall (the ones that tip over standing tall; nothing in their randomization predicts it). Offered because
+# showing the knees bending both ways matters; their descriptions warn to be ready to catch.
+RISKY = {
+    "bird": ("Bird legs", "Knees flip backwards into a bird crouch, hold, flip back (risky: be ready to catch)", "chirp", _bird()),
+    "bird_deep": ("Deep bird", "A deep squat on backward knees (risky: be ready to catch)", "curious", _bird_deep()),
+    "bird_bounce": ("Bird bounce", "Bounces on backward knees (risky: be ready to catch)", "happy", _bird_bounce()),
+    "knee_flip": ("Knee flip", "Knees flip back and forth three times, quicker each time (risky: be ready to catch)", "excited", _knee_flip()),
+    "bird_bow": ("Bird bow", "A bow on backward knees (risky: be ready to catch)", "hello", _bird_bow()),
+    "bird_dance": ("Bird dance", "The dance on backward knees (risky: be ready to catch)", "excited", _bird_dance()),
+    "bird_sway": ("Bird sway", "Rocks side to side on backward knees (risky: be ready to catch)", "happy", _bird_sway()),
+    "bird_look": ("Bird look", "Bird crouch, then leans back to look up (risky: be ready to catch)", "curious", _bird_look()),
+}
+# Not offered: fell on every robot in sim, the nominal one included (one knee reversed, one not).
+UNSAFE = {
+    "twisted": ("Twisted", "One knee bends the normal way, the other backwards", "curious", _twisted()),
+}
+DESIGNED = {**GESTURES, **IDLE}            # as designed, before fitting (check_gestures.py --as-designed)
+GESTURES = {**GESTURES, **RISKY}
+FIT.update({n: (1.0, 1.0, 0.0) for n in RISKY})          # (built for the play model already)
+GESTURES = {n: (*v[:3], adapt(v[3], *FIT[n])) for n, v in GESTURES.items()}
+IDLE = {n: (*v[:3], adapt(v[3], *FIT[n])) for n, v in IDLE.items()}
 ALL = {**GESTURES, **IDLE}
 
 
