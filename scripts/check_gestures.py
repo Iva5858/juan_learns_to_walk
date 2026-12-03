@@ -4,6 +4,7 @@ from home with the measured real servos (EnvConfig.use_measured_servos), nominal
     python scripts/check_gestures.py                 # all gestures, table + verdicts
     python scripts/check_gestures.py --video         # also out/gestures/<name>.mp4 (nominal robot)
     python scripts/check_gestures.py happy_bounce    # just one
+    python scripts/check_gestures.py --model biped_v7_mujoco/mjcf/rl_scene_play.xml   # another model (v7 with joint play)
 
 Passes when: never falls, torso tilt under 15 deg (gestures.MAX_TILT for ones that lean on purpose,
 including the ~3-6 deg the robot leans standing at home), servo torque under 90% of stall.
@@ -58,8 +59,11 @@ def main():
     p.add_argument("names", nargs="*")
     p.add_argument("--video", action="store_true")
     p.add_argument("--seeds", type=int, default=6)
+    p.add_argument("--model", help="model XML instead of the default (e.g. biped_v7_mujoco/mjcf/rl_scene_play.xml)")
     a = p.parse_args()
     base = EnvConfig().use_measured_servos()
+    if a.model:
+        base.robot.model_path = a.model
     base.randomization.push_velocity = 0.0
     base.randomization.physics_curriculum = False
     names = a.names or list(G.ALL)

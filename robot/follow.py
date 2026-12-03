@@ -6,6 +6,8 @@ walking policy the way the joystick does (forward speed and turn rate; never sid
     beyond ~2.7 m, while legs and torso are in view from ~0.9 m.
   * locate(): direction from the box's centre; distance from where the feet meet the floor (camera height
     and the angle below level), so it needs the feet in the picture: closer than ~0.9 m counts as "near".
+    The camera leans with the torso: the IMU's forward lean corrects the angle (standing, Juan leans back
+    4-6 deg; uncorrected, a person 2 m away read as 1.4 m and the follower barely walked, Dec 3).
   * FollowController (numpy only: scripts/analysis/follow_test.py runs it in the simulator): turn toward the
     person, walk to FOLLOW_M away, turn first when they are well off to the side, ease the speed (stopping dead
     from speed is when the robot falls), stand still when they are lost; after LOST_S turn slowly toward
@@ -50,15 +52,16 @@ SEARCH_S = 6.0              # then turn toward the last sighting for at most thi
 SEARCH_WZ = 0.3
 
 
-def locate(box, size, hfov_deg=HFOV_DEG, camera_height=CAMERA_HEIGHT_M):
+def locate(box, size, hfov_deg=HFOV_DEG, camera_height=CAMERA_HEIGHT_M, lean_forward=0.0):
     """(direction rad, + = left; distance m or None when the feet are out of the picture) of a box
-    (x1, y1, x2, y2) in an image of `size` (w, h), for a level camera."""
+    (x1, y1, x2, y2) in an image of `size` (w, h), for a camera leaning forward by `lean_forward` rad
+    (negative: leaning back, looking up; 0 = level)."""
     w, h = size
     f = (w / 2) / math.tan(math.radians(hfov_deg) / 2)      # focal length, pixels
     bearing = math.atan2((w / 2) - (box[0] + box[2]) / 2, f)
     if box[3] >= FEET_CUT * h:
         return bearing, None
-    below = math.atan2(box[3] - h / 2, f)                    # the feet's angle below level
+    below = math.atan2(box[3] - h / 2, f) + lean_forward     # the feet's angle below level
     return bearing, (camera_height / math.tan(below) if below > 0.01 else None)
 
 
@@ -170,13 +173,22 @@ class Follower:
     def step(self, image, dt):
         people = self.detector.detect(image)
         self.people = people
-        self.sighting = locate(people[0][:4], (image.shape[1], image.shape[0])) if people else None
+        self.sighting = locate(people[0][:4], (image.shape[1], image.shape[0]), lean_forward=self._lean()) if people else None
         vx, wz = self.ctrl.step(self.sighting, dt)
         w = self.walker
         if not w.running or w.steer_owner != "follow":   # the policy stopped, or the steering was taken back
             self.running = False
             return
         w.set_command(vx, 0.0, wz, source="follow", alive=False)
+
+    def _lean(self):
+        """The torso's (camera's) forward lean, rad, from the IMU; 0 without a fresh reading."""
+        imu = getattr(getattr(self.walker, "robot", None), "imu", None)
+        st = getattr(imu, "state", None)
+        if not st or time.time() - st.get("t", 0.0) > 0.5:
+            return 0.0
+        gx, _, gz = st["gravity"]
+        return math.atan2(gx, -gz)
 
     def _loop(self):
         last = time.monotonic()

@@ -22,6 +22,16 @@ def test_locate_direction_and_distance():
     assert locate((300, 100, 340, 475), (w, h))[1] is None       # feet out of the picture: near
 
 
+def test_locate_corrects_for_the_torso_lean():
+    """Leaning back 5 deg, the camera looks up: a person 2 m away must still read 2 m, not ~1.4 m."""
+    w, h = 640, 480
+    f = (w / 2) / math.tan(math.radians(follow.HFOV_DEG) / 2)
+    lean = math.radians(-5)
+    y = h / 2 + f * math.tan(math.atan2(follow.CAMERA_HEIGHT_M, 2.0) - lean)   # where the feet show up
+    assert locate((300, 100, 340, y), (w, h))[1] < 1.5                          # uncorrected: too near to walk
+    assert locate((300, 100, 340, y), (w, h), lean_forward=lean)[1] == pytest.approx(2.0)
+
+
 def run(ctrl, sighting, seconds, dt=0.25):
     for _ in range(int(seconds / dt)):
         out = ctrl.step(sighting, dt)
