@@ -3,7 +3,7 @@ runs it (robot/walker.py): one try. From lying face down on randomized robots, t
 "up" is the robot's own test (torso within 15 deg of upright, turning under 1 rad/s, for 0.5 s; here also only the
 feet touching the floor), within 6 s or it failed; once up, tilting past 40 deg is a fall (the robot relaxes).
 
-Rows: "main" (juan_v7_13_straight's randomization) and stress rows, each one factor fixed at a hard value:
+Rows: "main" (juan_v7_13_straight's randomization: runs/v7/, else checkpoints/) and stress rows, each one factor fixed at a hard value:
 weak servos (stall 2.6 Nm), slow servos (3.6 rad/s), a slippery floor (friction 0.25), the torso's centre of mass
 3 cm off.
 
@@ -22,7 +22,9 @@ from pathlib import Path
 
 import numpy as np
 
-PHYSICS = "runs/v7/juan_v7_13_straight"
+from biped_rl.runs import physics_run
+
+PHYSICS = physics_run()   # runs/v7/juan_v7_13_straight, else checkpoints/juan_v7_13_straight
 UP_TILT_DEG, UP_RATE, UP_HOLD_S, UP_WITHIN_S, FALL_DEG = 15.0, 1.0, 0.5, 6.0, 40.0   # robot/walker.py
 STRESS = {"stall 2.6 Nm": ("robot.stall_torque", 2.6), "speed 3.6 rad/s": ("robot.no_load_speed", 3.6),
           "friction 0.25": ("randomization.friction", (0.25, 0.25)), "CoM 3 cm": ("randomization.com_offset", 0.03)}

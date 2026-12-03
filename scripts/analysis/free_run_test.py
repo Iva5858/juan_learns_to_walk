@@ -22,11 +22,11 @@ from pathlib import Path
 
 import numpy as np
 
-from biped_rl.runs import load_policy
+from biped_rl.runs import load_policy, physics_run
 from biped_rl.tasks.locomotion import BipedEnv, EnvConfig
 from biped_rl.tasks.locomotion.mdp import observations
 
-PHYSICS_FROM = "runs/v7/juan_v7_13_straight"
+PHYSICS_FROM = physics_run()   # runs/v7/juan_v7_13_straight, else checkpoints/juan_v7_13_straight
 RUN_S = 20.0
 ROBOTS = ("nominal", "measured", "randomized", "shoved", "turning")
 TURN = 0.4  # rad/s, left: the turning robot's command (free runs trained with CommandConfig.go_turn_range)
@@ -100,7 +100,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("runs", nargs="+")
     p.add_argument("--episodes", type=int, default=6, help="per robot (randomized: one robot each)")
-    p.add_argument("--physics-from", default=PHYSICS_FROM)
+    p.add_argument("--physics-from", default=PHYSICS_FROM, help=f"default {PHYSICS_FROM}")
     p.add_argument("--workers", type=int, default=4, help="few while a training runs")
     p.add_argument("--gate", type=float, help="exit 1 unless the first run reaches this speed less sliding [m/s] "
                    "on the nominal robot with at most 30%% falls (between chained stages)")

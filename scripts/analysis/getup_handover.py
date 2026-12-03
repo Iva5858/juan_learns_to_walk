@@ -21,7 +21,7 @@ import numpy as np
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
-from biped_rl.runs import load_policy
+from biped_rl.runs import load_policy, physics_run
 from biped_rl.tasks.getup import GetUpEnv, config
 from biped_rl.tasks.locomotion import BipedEnv, EnvConfig
 
@@ -44,7 +44,8 @@ def main():
     p.add_argument("getup")
     p.add_argument("walker")
     p.add_argument("--seeds", type=int, default=30)
-    p.add_argument("--physics-from", default="runs/v7/juan_v7_13_straight", help="physics randomization ('' = nominal robot)")
+    p.add_argument("--physics-from", default=physics_run(), help="physics randomization (default runs/v7/juan_v7_13_straight, "
+                   "else checkpoints/juan_v7_13_straight; '' = nominal robot)")
     p.add_argument("--side-deg", type=float, default=90.0)
     p.add_argument("--joint-rad", type=float, default=0.5)
     p.add_argument("--stand-for", type=float, default=0.5, help="s on its feet before the walker takes over")

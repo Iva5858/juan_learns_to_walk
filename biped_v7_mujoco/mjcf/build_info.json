@@ -1,0 +1,58 @@
+{
+ "fit": {
+  "torso_body": {
+   "extra_mm": 1.35,
+   "uncovered_mm3": 324.2
+  },
+  "hip": {
+   "extra_mm": 0.87,
+   "uncovered_mm3": 11.4
+  },
+  "thigh": {
+   "extra_mm": 1.45,
+   "uncovered_mm3": 7.8
+  },
+  "shin": {
+   "extra_mm": 1.32,
+   "uncovered_mm3": 4.0
+  },
+  "foot": {
+   "extra_mm": 0.76,
+   "uncovered_mm3": 4.6
+  }
+ },
+ "mass_g": {
+  "torso": 806.6,
+  "left_hip": 188.2,
+  "left_thigh": 125.8,
+  "left_shin": 124.0,
+  "left_foot": 71.6,
+  "right_hip": 188.2,
+  "right_thigh": 125.8,
+  "right_shin": 124.0,
+  "right_foot": 71.6
+ },
+ "total_g": 1825.6,
+ "visual_faces": {
+  "torso": 60000,
+  "left_hip": 27176,
+  "left_thigh": 21724,
+  "left_shin": 21744,
+  "left_foot": 21296,
+  "right_hip": 27262,
+  "right_thigh": 21656,
+  "right_shin": 21754,
+  "right_foot": 21202
+ },
+ "collision_pieces": {
+  "torso": 33,
+  "left_hip": 32,
+  "right_hip": 32,
+  "left_thigh": 32,
+  "right_thigh": 32,
+  "left_shin": 32,
+  "right_shin": 32,
+  "left_foot": 32,
+  "right_foot": 32
+ }
+}

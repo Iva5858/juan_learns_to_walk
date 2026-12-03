@@ -11,3 +11,12 @@ The robot design (the model and meshes in juan/) and the trained policies
 Commons Attribution-NonCommercial 4.0 International license
 (LICENSES/CC-BY-NC-4.0.txt): they may be used and adapted for non-commercial
 purposes with credit to Isaac Velez; commercial use needs permission.
+The 3D view's model in robot/web/model/ is generated from juan/
+(scripts/model/web_model.py) and is under the same license.
+
+Third-party software
+--------------------
+robot/web/vendor/three.module.min.js (three.js r160) and
+robot/web/vendor/OrbitControls.js come from three.js (https://threejs.org),
+Copyright © 2010-2023 three.js authors, MIT License
+(robot/web/vendor/three.LICENSE).

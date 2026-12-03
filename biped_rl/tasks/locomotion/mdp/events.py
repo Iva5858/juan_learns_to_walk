@@ -27,6 +27,7 @@ def set_nominal_physics(env):
         sv.action_delay = int(env.np_random.integers(int(span[0]), int(span[1]) + 1))
     sv.backlash = np.zeros(nu)
     sv.joint_offset = np.zeros(nu)
+    m.jnt_range[env.robot.play_jnt] = n["play_range"]
     env.domain.friction_scale = 1.0
     env.domain.imu_tilt = np.eye(3)
     env.domain.gyro_bias = np.zeros(3)
@@ -73,6 +74,10 @@ def randomize_physics(env):
     lo, hi = upto(c.obs_delay_steps)
     sv.obs_delay = int(rng.integers(int(lo), int(round(hi)) + 1))
     sv.backlash = rng.uniform(*upto(c.backlash), size=nu)
+    play = env.robot.play_jnt
+    if play.size:   # a model with joint play: each joint's gap x a draw (measuring it by hand is rough)
+        s = rng.uniform(*around(c.joint_play_scale, 1.0), size=play.size) if c.joint_play_scale else np.ones(play.size)
+        m.jnt_range[play] = n["play_range"] * s[:, None]
     sv.joint_offset = rng.uniform(-k * c.joint_offset, k * c.joint_offset, nu)
     bias = k * c.imu_tilt_bias_deg
     roll, pitch = np.radians(rng.uniform(-bias, bias, 2))

@@ -11,7 +11,7 @@ and returns the weighted term: f(env, s, w), where s is the step data the enviro
 """
 import numpy as np
 
-from biped_rl.tasks.locomotion.mdp import commands
+from biped_rl.tasks.locomotion.mdp import commands, reference
 
 
 # --------------------------------------------------------------------- task terms (x tracking)
@@ -113,7 +113,15 @@ def swing_knee(env, s, w):
     return w.swing_knee * float(np.mean((env.episode.contact == 0) * bend)) * float(np.clip(s.net_vx / w.free_air_speed, 0.0, 1.0))
 
 
-FREE_RUN_TERMS = (net_speed, free_air_time, swing_knee)
+def ref_joints(env, s, w):
+    """Joints near the reference gait (mdp/reference.py) for the current command and gait clock: exp(-sum of the 8
+    squared errors / ref_joints_sigma2). Not x tracking: following the stepping pays before the speed is right."""
+    if w.ref_joints == 0:
+        return 0.0
+    return w.ref_joints * float(np.exp(-np.sum((s.q - reference.pose_now(env)) ** 2) / w.ref_joints_sigma2))
+
+
+FREE_RUN_TERMS = (net_speed, free_air_time, swing_knee, ref_joints)
 
 
 TASK_TERMS = (tracking_vel, tracking_lat_yaw, heading, gait_contact, feet_clearance, step_length, feet_air_time,

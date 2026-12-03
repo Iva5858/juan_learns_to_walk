@@ -1,0 +1,52 @@
+{
+ "bodies": 9,
+ "geoms_collision": 290,
+ "dof": 14,
+ "mass_kg": 1.8256,
+ "contacts_at_rest": {},
+ "stand_3s": {
+  "torso_drop_mm": 0.01,
+  "tilt_deg": 0.23,
+  "max_joint_err_deg": 0.08
+ },
+ "falls_3s": {
+  "forward": {
+   "peak_speed_m_s": 1.8,
+   "max_penetration_mm": 2.61,
+   "final_torso_height_mm": 63.2,
+   "contact_pairs": [
+    "left_foot-world",
+    "right_foot-world",
+    "torso-world"
+   ],
+   "finite": true
+  },
+  "backward": {
+   "peak_speed_m_s": 1.8,
+   "max_penetration_mm": 1.38,
+   "final_torso_height_mm": 57.4,
+   "contact_pairs": [
+    "left_foot-world",
+    "right_foot-world",
+    "torso-world"
+   ],
+   "finite": true
+  },
+  "sideways": {
+   "peak_speed_m_s": 1.69,
+   "max_penetration_mm": 5.79,
+   "final_torso_height_mm": 81.5,
+   "contact_pairs": [
+    "left_foot-right_foot",
+    "right_foot-world",
+    "right_hip-world",
+    "right_thigh-world",
+    "torso-world"
+   ],
+   "finite": true
+  }
+ },
+ "steps_per_s_standing": 9467,
+ "steps_per_s_lying": 37029,
+ "realtime_factor_standing": 18.9
+}

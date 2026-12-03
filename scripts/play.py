@@ -192,6 +192,8 @@ def main():
     if a.voice:
         start_voice(keys, a.wake)
     with mujoco.viewer.launch_passive(env.model, env.data, key_callback=keys.on_key) as viewer:
+        # The simulator's model keeps only the collision shapes (display group 3, hidden by default): show them.
+        viewer.opt.geomgroup[3] = 1
         paced = lambda: (viewer.sync(), time.sleep(env.dt))
         while viewer.is_running():
             print("boot sequence: straight legs -> home crouch ...", flush=True)

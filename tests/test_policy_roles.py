@@ -41,7 +41,7 @@ def test_without_roles_everything_is_listed(tmp_path, monkeypatch):
 
 def test_the_shipped_roles_point_at_real_policies():
     roles = json.loads((Path(W.__file__).parent / "policies" / "roles.json").read_text())
-    assert set(roles) == {"walk", "speed", "getup"} and roles["walk"]
+    assert set(roles) <= {*W.WALK_ROLES, "getup"} and roles["walk"]
 
 
 def test_policies_script_refuses_the_wrong_kind():

@@ -43,12 +43,15 @@ class RobotModel:
     foot_geoms: list            # each foot's collision geoms
     geom_leg: np.ndarray        # per geom: 0 left foot, 1 right foot, -1 not a foot
     geom_is_world: np.ndarray
+    foot_verts: list = None     # per foot: its collision meshes' vertices in the foot's frame, when it has several
     home_joint: np.ndarray = None
     home_height: float = 0.0    # centre-of-mass height in the home pose
     home_sole_z: np.ndarray = None
     roll_out_sign: np.ndarray = None
     weight: float = 0.0         # N, nominal: the unit for landing forces
     nominal: dict = None        # the model's own masses, frictions... (randomization scales these)
+    play_jnt: np.ndarray = None  # passive "<servo joint>_play" hinges: the free gap between servo and link
+                                 # (scripts/model/add_joint_play.py); empty for models without play
 
 
 @dataclass
@@ -257,7 +260,7 @@ class BipedEnv(gym.Env):
             mirror_l=np.array([p[0] for p in pairs], dtype=int), mirror_r=np.array([p[1] for p in pairs], dtype=int),
             mirror_sign=np.array([p[2] for p in pairs], dtype=float),
             foot_bodies=np.array(feet), foot_geoms=foot_geoms, geom_leg=geom_leg,
-            geom_is_world=m.geom_bodyid == 0)
+            geom_is_world=m.geom_bodyid == 0, foot_verts=[self._foot_vertices(g) for g in foot_geoms])
         self.robot = robot
         self._box_corners = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
         self._vel6 = np.zeros(6)
@@ -273,10 +276,27 @@ class BipedEnv(gym.Env):
         robot.home_sole_z = self.soles()[0][:, 2].copy()
         robot.roll_out_sign = self._hip_roll_outward_signs()
         robot.weight = m.body_subtreemass[robot.root] * -m.opt.gravity[2]
+        robot.play_jnt = np.array([j for j in range(m.njnt)
+                                   if (mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, j) or "").endswith("_play")], dtype=int)
         robot.nominal = {"mass": m.body_mass.copy(), "inertia": m.body_inertia.copy(), "ipos": m.body_ipos.copy(),
                          "friction": m.geom_friction.copy(), "armature": m.dof_armature.copy(),
-                         "frictionloss": m.dof_frictionloss.copy(), "gravity": m.opt.gravity.copy()}
+                         "frictionloss": m.dof_frictionloss.copy(), "gravity": m.opt.gravity.copy(),
+                         "play_range": m.jnt_range[robot.play_jnt].copy()}
         return robot
+
+    def _foot_vertices(self, geoms):
+        """A foot made of several collision meshes (biped_v7's convex pieces): all their vertices in the foot's
+        frame, so soles() finds the lowest one with one product instead of one per piece. None otherwise."""
+        m = self.model
+        if len(geoms) < 2 or any(m.geom_type[g] != mujoco.mjtGeom.mjGEOM_MESH for g in geoms):
+            return None
+        parts = []
+        for g in geoms:
+            a, n = m.mesh_vertadr[m.geom_dataid[g]], m.mesh_vertnum[m.geom_dataid[g]]
+            R = np.zeros(9)
+            mujoco.mju_quat2Mat(R, m.geom_quat[g])
+            parts.append(m.geom_pos[g] + m.mesh_vert[a:a + n] @ R.reshape(3, 3).T)
+        return np.concatenate(parts)
 
     def _convert_actuators_to_torque(self, joint_ids):
         """Turn every actuator into a plain torque motor; the servo model lives in servo_torque()."""
@@ -378,7 +398,12 @@ class BipedEnv(gym.Env):
         m, d = self.model, self.data
         pts, vel = np.empty((2, 3)), np.empty((2, 3))
         for leg, bid in enumerate(self.robot.foot_bodies):
-            p = min((self._geom_lowest_point(g) for g in self.robot.foot_geoms[leg]), key=lambda c: c[2])
+            verts = self.robot.foot_verts[leg]
+            if verts is None:
+                p = min((self._geom_lowest_point(g) for g in self.robot.foot_geoms[leg]), key=lambda c: c[2])
+            else:
+                world = d.xpos[bid] + verts @ d.xmat[bid].reshape(3, 3).T
+                p = world[np.argmin(world[:, 2])]
             mujoco.mj_objectVelocity(m, d, mujoco.mjtObj.mjOBJ_XBODY, bid, self._vel6, 0)
             vel[leg] = self._vel6[3:] + np.cross(self._vel6[:3], p - d.xpos[bid])
             pts[leg] = p
@@ -483,7 +508,10 @@ class BipedEnv(gym.Env):
         super().reset(seed=seed)
         cfg, rng, d, cmd = self.cfg, self.np_random, self.data, self.command
         if cfg.randomization.enabled:
-            events.randomize_physics(self)
+            for _ in range(max(1, cfg.randomization.reject_unstandable)):
+                events.randomize_physics(self)
+                if not cfg.randomization.reject_unstandable or self.can_stand(cfg.randomization.stand_check_s):
+                    break
         else:
             events.set_nominal_physics(self)
         self._reset_to_home()
@@ -574,7 +602,7 @@ class BipedEnv(gym.Env):
         if terminated or truncated:
             curriculums.update_speed(self, fell=terminated)
             if cfg.randomization.enabled and cfg.randomization.physics_curriculum and not cmd.fixed:
-                curriculums.score_episode(self, stayed_up=not terminated)
+                curriculums.score_episode(self, stayed_up=curriculums.counts_as_up(self, fell, broke))
         events.push_robot(self, s, terminated, truncated)
         commands.resample(self)
 
@@ -731,6 +759,23 @@ class BipedEnv(gym.Env):
             self.drive(tau_c, qd)
             mujoco.mj_step(self.model, self.data)
         return not (self.non_foot_ground_contact() or self.gravity_body()[2] > -0.6)
+
+    def can_stand(self, seconds=1.5, max_tilt_deg=15.0):
+        """Whether this episode's robot (as randomized) holds the home pose with the servos locked, no policy: still up
+        after `seconds` and within `max_tilt_deg` of upright (the real robot rests ~8 deg back). With joint play some
+        draws cannot (a heavy torso, a CoM shifted back and wide knee gaps tip it over whatever the servos do): no
+        policy can save them. Leaves the robot at home; reset afterwards."""
+        had = hasattr(self, "episode")
+        if not had:
+            self.episode = SimpleNamespace(target=self.robot.home_joint.copy())
+        self._reset_to_home()
+        self.place_pose(self.robot.home_joint)
+        up = all(self.hold_pose(self.robot.home_joint) for _ in range(int(round(seconds / self.dt))))
+        g = self.gravity_body()
+        up = up and np.degrees(np.arccos(np.clip(-g[2] / np.linalg.norm(g), -1.0, 1.0))) <= max_tilt_deg
+        if not had:
+            del self.episode
+        return up
 
     def settle_at_home(self, steps=50):
         """Stand still in the home pose with the servos holding it (the robot's state before a policy

@@ -3,9 +3,21 @@ import json
 import pytest
 
 from biped_rl.robots import juan
+from biped_rl.runs import physics_run
 from biped_rl.tasks.locomotion import EnvConfig
 from biped_rl.training.stages import STAGES, apply_stage
 from tests.conftest import CHECKPOINT
+
+
+def test_physics_run_falls_back_to_checkpoints(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert physics_run("runs/v7/x") == "runs/v7/x"                       # neither: unchanged (the error names it)
+    (tmp_path / "checkpoints/x").mkdir(parents=True)
+    (tmp_path / "checkpoints/x/config.json").write_text("{}")
+    assert physics_run("runs/v7/x") == "checkpoints/x"                   # only the copy in checkpoints/
+    (tmp_path / "runs/v7/x").mkdir(parents=True)
+    (tmp_path / "runs/v7/x/config.json").write_text("{}")
+    assert physics_run("runs/v7/x") == "runs/v7/x"                       # the run itself first
 
 
 def test_round_trip():

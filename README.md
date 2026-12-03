@@ -4,20 +4,21 @@ Reinforcement learning for **Juan**, a 43 cm, 8-servo biped. The policy is train
 
 > **Note:** this is a personal research project, developed in the open and changing often: the `dev` branch is work in progress, and results and policies are tested only on this one robot. Running a policy on other hardware is at your own risk. Issues and questions are welcome, but there is no support. Code under Apache 2.0, robot design and policies under CC BY-NC 4.0 (see [NOTICE](NOTICE)).
 
-**Status (November 2026):** Juan walks on the real robot at up to ~0.2 m/s, turns, side-steps and survives light shoves.
+**Status (November 2026):** Juan walks on the real robot at ~0.2 m/s, turns and survives moderate shoves; it falls when stopped dead from fast walking (the dashboard eases the speed down). No current policy walks backward or sideways. **[owner: confirm which policy this is on the robot today]** Getting up from lying face down works in the simulator; the first getup policies (`juan_getup_20`, `juan_getup_23`) failed on the robot. **[owner: confirm, and whether `juan_getup_36_rand` has been tried on the robot]**
 
-| Policy | Status | On the robot |
-|---|---|---|
-| `juan_v7_24_speed` | **experimental**: v7_21 trained for speed; in the simulator 0.22 m/s at 0.4+ m/s commands (v7_21: 0.12) and fewer falls | to be tested |
-| `juan_v7_21_steady` | **good**: v7_13 made steadier; ~0.18 m/s at a 0.4 m/s command | in use |
-| `juan_v7_13_straight` | **safe**: the straightest walk on hardware (trained on the servo model fitted from the robot's own logs) | fallback |
-| `juan_v7_12b_pushes_best` | **safe**: the dashboard default; slightly faster, weaves left and right | fallback |
+The robot offers one policy per role; the roles are named in [robot/policies/roles.json](robot/policies/roles.json) (set with `python scripts/policies.py <role> <name>`). The current roles:
 
-All four ship as robot policies (`robot/policies/`); the two safe ones also as full training states (`checkpoints/`), to fine-tune from. How each fine-tune was made: [docs/training.md](docs/training.md#fine-tune-recipes).
+| Role | Policy | In the simulator | On the robot |
+|---|---|---|---|
+| walk (preselected) | `juan_v7_31_takeover36_best` | walk test: 0.236 m/s at commands of 0.4 m/s and up; shove falls 12 → 7 against its start, `juan_v7_28_takeover_best` | **[owner: confirm]** |
+| speed | `juan_v11r_pay15_best` | the free run (below): 0.315 m/s on the measured servos with 0/12 falls; 0.230 m/s with 2/12 falls on randomized robots | **[owner: confirm]** |
+| getup | `juan_getup_36_rand` | up 20/20 on the nominal robot and 19/20 on randomized robots; then the walk role, `juan_v7_31_takeover36_best`, kept it standing 11/20 (randomized robots; no nominal-robot number for it). With `juan_v7_28_takeover_best` instead: 20/20 nominal, 10/20 randomized | **[owner: confirm]** |
+
+The simulator numbers come from the run reports in `runs/logs/` (not in git). **[owner: confirm which policies ship]** In git, `checkpoints/` holds the full training state of `juan_v7_12b_pushes_best` and `juan_v7_13_straight` (the straightest walk on hardware), to fine-tune from. How each fine-tune was made: [docs/training.md](docs/training.md#fine-tune-recipes).
 
 | | |
 |---|---|
-| Size, weight | 43 cm tall, ~2 kg |
+| Size, weight | 43 cm tall, 1627 g weighed with batteries (the parts list: [docs/hardware.md](docs/hardware.md)) |
 | Legs | 4 joints each: hip roll, hip pitch, knee, ankle |
 | Servos | 8 × Hiwonder HTD-35H serial bus servos (3.4 Nm, 5.8 rad/s at 11.1 V), all on one BusLinker USB board |
 | Computer | Raspberry Pi 4, policy at 50 Hz |
@@ -32,7 +33,11 @@ All four ship as robot policies (`robot/policies/`); the two safe ones also as f
 # setup (uv: https://docs.astral.sh/uv/). Installs the exact versions in uv.lock, the ones every result here came from
 uv sync
 source .venv/bin/activate
-pytest                                         # ~5 s: config, simulator, policy export, robot joint table, gestures
+pytest -q                                      # ~20 s: config, simulator, policy export, robot code, dashboard
+
+# the robot's dashboard without a robot
+python -m robot.dashboard --fake               # stand-in hardware (robot/fake.py): http://localhost:8000
+python -m robot.dashboard --sim                # the dashboard driving Juan in MuJoCo (Mac only); --physics nominal|measured|randomized, --seed
 
 # drive the trained policy with the arrow keys (macOS needs mjpython for the viewer)
 mjpython scripts/play.py                       # boot sequence, then the policy; --robust / --pushes for harder physics
@@ -42,12 +47,14 @@ python scripts/evaluate.py -n 3                # speed, gait, impacts, smoothnes
 python scripts/analysis/walk_test.py checkpoints/juan_v7_13_straight      # speed, falls, drift, weave, gait at 0.1-0.6 m/s
 
 # fine-tune it, export it for the robot and judge it against the start: ~1.5 h on an 18-core Mac
-./scripts/finetune.sh v7/juan_v7_25_my_run    # extra options go to train.py, e.g. --reward heading=3.0
+./scripts/finetune.sh v7/juan_v7_37_my_run    # extra options go to train.py, e.g. --reward heading=3.0
 tensorboard --logdir runs                      # charts while it trains (see docs/training.md)
-# -> robot/policies/juan_v7_25_my_run.npz (checked step by step against the simulator), runs/logs/v7/juan_v7_25_my_run_report.txt
+# -> robot/policies/juan_v7_37_my_run.npz (checked step by step against the simulator), runs/logs/v7/juan_v7_37_my_run_report.txt
 ```
 
-`checkpoints/` holds the training state (network, normalization, curricula, config) of the two safe policies, so you can fine-tune from them. Training outputs go to `runs/<generation>/<name>/` (not in git; layout, names and the run index: [docs/runs.md](docs/runs.md)). Run everything from the project folder, and keep the project out of iCloud-synced folders: iCloud turns checkpoints into placeholders that hang training.
+Without uv: `pip install -r requirements.txt` installs the project (editable) with the dependencies in `pyproject.toml`, at whatever versions pip picks rather than the ones in `uv.lock`; pytest is not included (`pip install pytest`).
+
+`checkpoints/` holds the training state (network, normalization, curricula, config) of the two policies above, so you can fine-tune from them. Training outputs go to `runs/<generation>/<name>/` (not in git; layout, names and the run index: [docs/runs.md](docs/runs.md)). Every script, current or kept as a record: [scripts/README.md](scripts/README.md). Run everything from the project folder, and keep the project out of iCloud-synced folders: iCloud turns checkpoints into placeholders that hang training.
 
 ---
 
@@ -72,13 +79,15 @@ biped_rl/robots/juan.py ───▶ biped_rl/tasks/locomotion/ ◀────�
 
 The layout follows Berkeley Humanoid Lite [[1]](#references): a robot description, a task made of small term modules, a training package and thin scripts. The training recipe follows Li et al. [[2]](#references).
 
+Two more tasks use the same robot, servo model and observations. **Getting up** ([biped_rl/tasks/getup.py](biped_rl/tasks/getup.py), `scripts/train_getup.py`, exported by `scripts/export_getup.py` to `robot/policies/getup/`): from lying face down to a lunge, where the walking policy takes over and squares the feet; what was tried and why it failed is in that file's docstrings and in [docs/experiments-2026-11.md](docs/experiments-2026-11.md). **The free run (v11)**: a walker trained from scratch for speed only, from straight legs, with no gait clock; it never learned to stand still ([docs/training.md](docs/training.md#the-free-run-v11-speed-from-scratch)).
+
 See [docs/training.md](docs/training.md) for the servo model, observations, commands, reward terms, randomization, training stages, TensorBoard, the analysis tools, updating the model from Onshape and troubleshooting.
 
 ---
 
 ## The real robot
 
-Everything in [robot/](robot/) runs on the Raspberry Pi and needs only `pyserial`, `smbus2` and `numpy`, not the training stack: `python3 -m robot.dashboard` serves a web page to calibrate, monitor and drive Juan. Details in [docs/robot.md](docs/robot.md); setup and first power-on, step by step, in [docs/bringup.md](docs/bringup.md).
+Everything in [robot/](robot/) runs on the Raspberry Pi and needs only `pyserial`, `smbus2` and `numpy`, not the training stack: `python3 -m robot.dashboard` serves a web page to calibrate, monitor and drive Juan. Details in [docs/robot.md](docs/robot.md); the parts in [docs/hardware.md](docs/hardware.md); setup and first power-on, step by step, in [docs/bringup.md](docs/bringup.md).
 
 ---
 
@@ -86,16 +95,19 @@ Everything in [robot/](robot/) runs on the Raspberry Pi and needs only `pyserial
 
 | Path | What |
 |---|---|
-| [biped_rl/robots/juan.py](biped_rl/robots/juan.py) | Juan: model path, feet, joint conventions, mirror pairs, servo numbers (estimated and measured) |
+| [biped_rl/robots/juan.py](biped_rl/robots/juan.py) | Juan: model path, feet, joint conventions, mirror pairs, home pose, servo numbers (estimated and measured) |
 | [biped_rl/tasks/locomotion/](biped_rl/tasks/locomotion/) | The walking task: [env.py](biped_rl/tasks/locomotion/env.py) (simulation loop, servo model), [env_cfg.py](biped_rl/tasks/locomotion/env_cfg.py) (every setting), [mdp/](biped_rl/tasks/locomotion/mdp/) (commands, observations, rewards, terminations, events, curricula) |
-| [biped_rl/training/](biped_rl/training/) | PPO hyperparameters, training stages, TensorBoard dashboard and clips |
+| [biped_rl/tasks/getup.py](biped_rl/tasks/getup.py) | Getting up from lying face down (`GetUpEnv`, a `BipedEnv` with its own reward and start) |
+| [biped_rl/training/](biped_rl/training/) | PPO hyperparameters, training stages, TensorBoard dashboard and clips, runtime guards |
 | [biped_rl/policy.py](biped_rl/policy.py), [symmetry.py](biped_rl/symmetry.py), [motions.py](biped_rl/motions.py), [runs.py](biped_rl/runs.py) | Asymmetric mirror-symmetric actor-critic; mirror maps; the boot sequence; loading a trained run |
-| [scripts/](scripts/) | Training, evaluation, export, checks; [analysis/](scripts/analysis/); [model/](scripts/model/) (CAD export → RL model) |
-| [checkpoints/](checkpoints/) | Training state of the safe policies (v7_12b, v7_13), to fine-tune from |
-| [robot/](robot/) | Runs on the Pi; [policies/](robot/policies/) are the exported policies |
+| [scripts/](scripts/) | Training, fine-tuning, export, evaluation, deployment; [analysis/](scripts/analysis/) (tests of policies, robot logs); [model/](scripts/model/) (CAD export → RL model, the 3D view's model). Index: [scripts/README.md](scripts/README.md) |
+| [checkpoints/](checkpoints/) | Training state of v7_12b and v7_13, to fine-tune from |
+| [robot/](robot/) | Runs on the Pi, numpy only: hardware and safety, the dashboard ([web/](robot/web/)), the policy loop; [fake.py](robot/fake.py) and [sim.py](robot/sim.py) stand in for the hardware |
+| [robot/policies/](robot/policies/) | Exported policies (`*.npz`; `getup/` for getup); [roles.json](robot/policies/roles.json) names the one per role that the dashboard offers and `deploy_pi.sh` copies |
 | [juan/](juan/) | The model: Onshape export (`robot.xml`, `scene.xml`, meshes in `assets/`) and the RL-ready `rl_robot.xml` / `rl_scene.xml` |
-| [tests/](tests/) | `pytest`: run before every commit (CI runs them on every push) |
-| [docs/](docs/) | [training.md](docs/training.md), [robot.md](docs/robot.md), [bringup.md](docs/bringup.md), [runs.md](docs/runs.md) |
+| [tests/](tests/) | `pytest`: run before every commit (CI runs ruff and pytest on every push) |
+| [docs/](docs/) | [training.md](docs/training.md), [robot.md](docs/robot.md), [hardware.md](docs/hardware.md), [bringup.md](docs/bringup.md), [runs.md](docs/runs.md), [camera-stabilization.md](docs/camera-stabilization.md), [experiments-2026-11.md](docs/experiments-2026-11.md) |
+| [AGENTS.md](AGENTS.md) | For AI agents and contributors: the project's rules, conventions and where things stand |
 
 ---
 

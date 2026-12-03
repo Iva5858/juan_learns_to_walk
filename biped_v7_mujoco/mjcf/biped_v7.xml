@@ -1,0 +1,694 @@
+<mujoco model="biped_v7">
+  <!-- Built from the CAD by build_mjcf.py. Units: m, kg, rad. Robot frame: x forward, y left, z up.
+       Joint zero = the CAD pose (legs straight, feet flat). Left and right pitch axes are mirrored (right axis = -y),
+       so the same angle bends both legs the same way. Servo gains / friction / armature are starting values: identify them. -->
+  <compiler angle="radian" meshdir="assets" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast"/>
+  <default>
+    <joint damping="0.10" armature="0.01" frictionloss="0.05" range="-2.0944 2.0944"/>
+    <position kp="10" forcerange="-3.4 3.4" ctrlrange="-2.0944 2.0944"/>
+    <default class="visual"><geom type="mesh" contype="0" conaffinity="0" group="2" density="0"/></default>
+    <default class="collision"><geom type="mesh" group="3" density="0" priority="1" friction="0.5 0.005 0.0001" solref="0.004 1" solimp="0.9 0.95 0.001" rgba="0.9 0.4 0.2 0.4"/>
+      <default class="sole"><geom friction="1.0 0.01 0.0001" solref="0.008 1" solimp="0.9 0.95 0.001"/></default>
+    </default>
+  </default>
+  <asset>
+    <mesh name="torso_pla" file="torso_pla.stl"/>
+    <mesh name="left_hip_pla" file="left_hip_pla.stl"/>
+    <mesh name="left_hip_servo" file="left_hip_servo.stl"/>
+    <mesh name="left_thigh_pla" file="left_thigh_pla.stl"/>
+    <mesh name="left_thigh_servo" file="left_thigh_servo.stl"/>
+    <mesh name="left_shin_pla" file="left_shin_pla.stl"/>
+    <mesh name="left_shin_servo" file="left_shin_servo.stl"/>
+    <mesh name="left_foot_pla" file="left_foot_pla.stl"/>
+    <mesh name="left_foot_tpu" file="left_foot_tpu.stl"/>
+    <mesh name="right_hip_pla" file="right_hip_pla.stl"/>
+    <mesh name="right_hip_servo" file="right_hip_servo.stl"/>
+    <mesh name="right_thigh_pla" file="right_thigh_pla.stl"/>
+    <mesh name="right_thigh_servo" file="right_thigh_servo.stl"/>
+    <mesh name="right_shin_pla" file="right_shin_pla.stl"/>
+    <mesh name="right_shin_servo" file="right_shin_servo.stl"/>
+    <mesh name="right_foot_pla" file="right_foot_pla.stl"/>
+    <mesh name="right_foot_tpu" file="right_foot_tpu.stl"/>
+    <mesh name="torso_body_c00" file="torso_body_c00.stl"/>
+    <mesh name="torso_body_c01" file="torso_body_c01.stl"/>
+    <mesh name="torso_body_c02" file="torso_body_c02.stl"/>
+    <mesh name="torso_body_c03" file="torso_body_c03.stl"/>
+    <mesh name="torso_body_c04" file="torso_body_c04.stl"/>
+    <mesh name="torso_body_c05" file="torso_body_c05.stl"/>
+    <mesh name="torso_body_c06" file="torso_body_c06.stl"/>
+    <mesh name="torso_body_c07" file="torso_body_c07.stl"/>
+    <mesh name="torso_body_c08" file="torso_body_c08.stl"/>
+    <mesh name="torso_body_c09" file="torso_body_c09.stl"/>
+    <mesh name="torso_body_c10" file="torso_body_c10.stl"/>
+    <mesh name="torso_body_c11" file="torso_body_c11.stl"/>
+    <mesh name="torso_body_c12" file="torso_body_c12.stl"/>
+    <mesh name="torso_body_c13" file="torso_body_c13.stl"/>
+    <mesh name="torso_body_c14" file="torso_body_c14.stl"/>
+    <mesh name="torso_body_c15" file="torso_body_c15.stl"/>
+    <mesh name="torso_body_c16" file="torso_body_c16.stl"/>
+    <mesh name="torso_body_c17" file="torso_body_c17.stl"/>
+    <mesh name="torso_body_c18" file="torso_body_c18.stl"/>
+    <mesh name="torso_body_c19" file="torso_body_c19.stl"/>
+    <mesh name="torso_body_c20" file="torso_body_c20.stl"/>
+    <mesh name="torso_body_c21" file="torso_body_c21.stl"/>
+    <mesh name="torso_body_c22" file="torso_body_c22.stl"/>
+    <mesh name="torso_body_c23" file="torso_body_c23.stl"/>
+    <mesh name="torso_body_c24" file="torso_body_c24.stl"/>
+    <mesh name="torso_body_c25" file="torso_body_c25.stl"/>
+    <mesh name="torso_body_c26" file="torso_body_c26.stl"/>
+    <mesh name="torso_body_c27" file="torso_body_c27.stl"/>
+    <mesh name="torso_body_c28" file="torso_body_c28.stl"/>
+    <mesh name="torso_body_c29" file="torso_body_c29.stl"/>
+    <mesh name="torso_body_c30" file="torso_body_c30.stl"/>
+    <mesh name="torso_body_c31" file="torso_body_c31.stl"/>
+    <mesh name="torso_head_c00" file="torso_head_c00.stl"/>
+    <mesh name="left_hip_c00" file="left_hip_c00.stl"/>
+    <mesh name="left_hip_c01" file="left_hip_c01.stl"/>
+    <mesh name="left_hip_c02" file="left_hip_c02.stl"/>
+    <mesh name="left_hip_c03" file="left_hip_c03.stl"/>
+    <mesh name="left_hip_c04" file="left_hip_c04.stl"/>
+    <mesh name="left_hip_c05" file="left_hip_c05.stl"/>
+    <mesh name="left_hip_c06" file="left_hip_c06.stl"/>
+    <mesh name="left_hip_c07" file="left_hip_c07.stl"/>
+    <mesh name="left_hip_c08" file="left_hip_c08.stl"/>
+    <mesh name="left_hip_c09" file="left_hip_c09.stl"/>
+    <mesh name="left_hip_c10" file="left_hip_c10.stl"/>
+    <mesh name="left_hip_c11" file="left_hip_c11.stl"/>
+    <mesh name="left_hip_c12" file="left_hip_c12.stl"/>
+    <mesh name="left_hip_c13" file="left_hip_c13.stl"/>
+    <mesh name="left_hip_c14" file="left_hip_c14.stl"/>
+    <mesh name="left_hip_c15" file="left_hip_c15.stl"/>
+    <mesh name="left_hip_c16" file="left_hip_c16.stl"/>
+    <mesh name="left_hip_c17" file="left_hip_c17.stl"/>
+    <mesh name="left_hip_c18" file="left_hip_c18.stl"/>
+    <mesh name="left_hip_c19" file="left_hip_c19.stl"/>
+    <mesh name="left_hip_c20" file="left_hip_c20.stl"/>
+    <mesh name="left_hip_c21" file="left_hip_c21.stl"/>
+    <mesh name="left_hip_c22" file="left_hip_c22.stl"/>
+    <mesh name="left_hip_c23" file="left_hip_c23.stl"/>
+    <mesh name="left_hip_c24" file="left_hip_c24.stl"/>
+    <mesh name="left_hip_c25" file="left_hip_c25.stl"/>
+    <mesh name="left_hip_c26" file="left_hip_c26.stl"/>
+    <mesh name="left_hip_c27" file="left_hip_c27.stl"/>
+    <mesh name="left_hip_c28" file="left_hip_c28.stl"/>
+    <mesh name="left_hip_c29" file="left_hip_c29.stl"/>
+    <mesh name="left_hip_c30" file="left_hip_c30.stl"/>
+    <mesh name="left_hip_c31" file="left_hip_c31.stl"/>
+    <mesh name="right_hip_c00" file="right_hip_c00.stl"/>
+    <mesh name="right_hip_c01" file="right_hip_c01.stl"/>
+    <mesh name="right_hip_c02" file="right_hip_c02.stl"/>
+    <mesh name="right_hip_c03" file="right_hip_c03.stl"/>
+    <mesh name="right_hip_c04" file="right_hip_c04.stl"/>
+    <mesh name="right_hip_c05" file="right_hip_c05.stl"/>
+    <mesh name="right_hip_c06" file="right_hip_c06.stl"/>
+    <mesh name="right_hip_c07" file="right_hip_c07.stl"/>
+    <mesh name="right_hip_c08" file="right_hip_c08.stl"/>
+    <mesh name="right_hip_c09" file="right_hip_c09.stl"/>
+    <mesh name="right_hip_c10" file="right_hip_c10.stl"/>
+    <mesh name="right_hip_c11" file="right_hip_c11.stl"/>
+    <mesh name="right_hip_c12" file="right_hip_c12.stl"/>
+    <mesh name="right_hip_c13" file="right_hip_c13.stl"/>
+    <mesh name="right_hip_c14" file="right_hip_c14.stl"/>
+    <mesh name="right_hip_c15" file="right_hip_c15.stl"/>
+    <mesh name="right_hip_c16" file="right_hip_c16.stl"/>
+    <mesh name="right_hip_c17" file="right_hip_c17.stl"/>
+    <mesh name="right_hip_c18" file="right_hip_c18.stl"/>
+    <mesh name="right_hip_c19" file="right_hip_c19.stl"/>
+    <mesh name="right_hip_c20" file="right_hip_c20.stl"/>
+    <mesh name="right_hip_c21" file="right_hip_c21.stl"/>
+    <mesh name="right_hip_c22" file="right_hip_c22.stl"/>
+    <mesh name="right_hip_c23" file="right_hip_c23.stl"/>
+    <mesh name="right_hip_c24" file="right_hip_c24.stl"/>
+    <mesh name="right_hip_c25" file="right_hip_c25.stl"/>
+    <mesh name="right_hip_c26" file="right_hip_c26.stl"/>
+    <mesh name="right_hip_c27" file="right_hip_c27.stl"/>
+    <mesh name="right_hip_c28" file="right_hip_c28.stl"/>
+    <mesh name="right_hip_c29" file="right_hip_c29.stl"/>
+    <mesh name="right_hip_c30" file="right_hip_c30.stl"/>
+    <mesh name="right_hip_c31" file="right_hip_c31.stl"/>
+    <mesh name="left_thigh_c00" file="left_thigh_c00.stl"/>
+    <mesh name="left_thigh_c01" file="left_thigh_c01.stl"/>
+    <mesh name="left_thigh_c02" file="left_thigh_c02.stl"/>
+    <mesh name="left_thigh_c03" file="left_thigh_c03.stl"/>
+    <mesh name="left_thigh_c04" file="left_thigh_c04.stl"/>
+    <mesh name="left_thigh_c05" file="left_thigh_c05.stl"/>
+    <mesh name="left_thigh_c06" file="left_thigh_c06.stl"/>
+    <mesh name="left_thigh_c07" file="left_thigh_c07.stl"/>
+    <mesh name="left_thigh_c08" file="left_thigh_c08.stl"/>
+    <mesh name="left_thigh_c09" file="left_thigh_c09.stl"/>
+    <mesh name="left_thigh_c10" file="left_thigh_c10.stl"/>
+    <mesh name="left_thigh_c11" file="left_thigh_c11.stl"/>
+    <mesh name="left_thigh_c12" file="left_thigh_c12.stl"/>
+    <mesh name="left_thigh_c13" file="left_thigh_c13.stl"/>
+    <mesh name="left_thigh_c14" file="left_thigh_c14.stl"/>
+    <mesh name="left_thigh_c15" file="left_thigh_c15.stl"/>
+    <mesh name="left_thigh_c16" file="left_thigh_c16.stl"/>
+    <mesh name="left_thigh_c17" file="left_thigh_c17.stl"/>
+    <mesh name="left_thigh_c18" file="left_thigh_c18.stl"/>
+    <mesh name="left_thigh_c19" file="left_thigh_c19.stl"/>
+    <mesh name="left_thigh_c20" file="left_thigh_c20.stl"/>
+    <mesh name="left_thigh_c21" file="left_thigh_c21.stl"/>
+    <mesh name="left_thigh_c22" file="left_thigh_c22.stl"/>
+    <mesh name="left_thigh_c23" file="left_thigh_c23.stl"/>
+    <mesh name="left_thigh_c24" file="left_thigh_c24.stl"/>
+    <mesh name="left_thigh_c25" file="left_thigh_c25.stl"/>
+    <mesh name="left_thigh_c26" file="left_thigh_c26.stl"/>
+    <mesh name="left_thigh_c27" file="left_thigh_c27.stl"/>
+    <mesh name="left_thigh_c28" file="left_thigh_c28.stl"/>
+    <mesh name="left_thigh_c29" file="left_thigh_c29.stl"/>
+    <mesh name="left_thigh_c30" file="left_thigh_c30.stl"/>
+    <mesh name="left_thigh_c31" file="left_thigh_c31.stl"/>
+    <mesh name="right_thigh_c00" file="right_thigh_c00.stl"/>
+    <mesh name="right_thigh_c01" file="right_thigh_c01.stl"/>
+    <mesh name="right_thigh_c02" file="right_thigh_c02.stl"/>
+    <mesh name="right_thigh_c03" file="right_thigh_c03.stl"/>
+    <mesh name="right_thigh_c04" file="right_thigh_c04.stl"/>
+    <mesh name="right_thigh_c05" file="right_thigh_c05.stl"/>
+    <mesh name="right_thigh_c06" file="right_thigh_c06.stl"/>
+    <mesh name="right_thigh_c07" file="right_thigh_c07.stl"/>
+    <mesh name="right_thigh_c08" file="right_thigh_c08.stl"/>
+    <mesh name="right_thigh_c09" file="right_thigh_c09.stl"/>
+    <mesh name="right_thigh_c10" file="right_thigh_c10.stl"/>
+    <mesh name="right_thigh_c11" file="right_thigh_c11.stl"/>
+    <mesh name="right_thigh_c12" file="right_thigh_c12.stl"/>
+    <mesh name="right_thigh_c13" file="right_thigh_c13.stl"/>
+    <mesh name="right_thigh_c14" file="right_thigh_c14.stl"/>
+    <mesh name="right_thigh_c15" file="right_thigh_c15.stl"/>
+    <mesh name="right_thigh_c16" file="right_thigh_c16.stl"/>
+    <mesh name="right_thigh_c17" file="right_thigh_c17.stl"/>
+    <mesh name="right_thigh_c18" file="right_thigh_c18.stl"/>
+    <mesh name="right_thigh_c19" file="right_thigh_c19.stl"/>
+    <mesh name="right_thigh_c20" file="right_thigh_c20.stl"/>
+    <mesh name="right_thigh_c21" file="right_thigh_c21.stl"/>
+    <mesh name="right_thigh_c22" file="right_thigh_c22.stl"/>
+    <mesh name="right_thigh_c23" file="right_thigh_c23.stl"/>
+    <mesh name="right_thigh_c24" file="right_thigh_c24.stl"/>
+    <mesh name="right_thigh_c25" file="right_thigh_c25.stl"/>
+    <mesh name="right_thigh_c26" file="right_thigh_c26.stl"/>
+    <mesh name="right_thigh_c27" file="right_thigh_c27.stl"/>
+    <mesh name="right_thigh_c28" file="right_thigh_c28.stl"/>
+    <mesh name="right_thigh_c29" file="right_thigh_c29.stl"/>
+    <mesh name="right_thigh_c30" file="right_thigh_c30.stl"/>
+    <mesh name="right_thigh_c31" file="right_thigh_c31.stl"/>
+    <mesh name="left_shin_c00" file="left_shin_c00.stl"/>
+    <mesh name="left_shin_c01" file="left_shin_c01.stl"/>
+    <mesh name="left_shin_c02" file="left_shin_c02.stl"/>
+    <mesh name="left_shin_c03" file="left_shin_c03.stl"/>
+    <mesh name="left_shin_c04" file="left_shin_c04.stl"/>
+    <mesh name="left_shin_c05" file="left_shin_c05.stl"/>
+    <mesh name="left_shin_c06" file="left_shin_c06.stl"/>
+    <mesh name="left_shin_c07" file="left_shin_c07.stl"/>
+    <mesh name="left_shin_c08" file="left_shin_c08.stl"/>
+    <mesh name="left_shin_c09" file="left_shin_c09.stl"/>
+    <mesh name="left_shin_c10" file="left_shin_c10.stl"/>
+    <mesh name="left_shin_c11" file="left_shin_c11.stl"/>
+    <mesh name="left_shin_c12" file="left_shin_c12.stl"/>
+    <mesh name="left_shin_c13" file="left_shin_c13.stl"/>
+    <mesh name="left_shin_c14" file="left_shin_c14.stl"/>
+    <mesh name="left_shin_c15" file="left_shin_c15.stl"/>
+    <mesh name="left_shin_c16" file="left_shin_c16.stl"/>
+    <mesh name="left_shin_c17" file="left_shin_c17.stl"/>
+    <mesh name="left_shin_c18" file="left_shin_c18.stl"/>
+    <mesh name="left_shin_c19" file="left_shin_c19.stl"/>
+    <mesh name="left_shin_c20" file="left_shin_c20.stl"/>
+    <mesh name="left_shin_c21" file="left_shin_c21.stl"/>
+    <mesh name="left_shin_c22" file="left_shin_c22.stl"/>
+    <mesh name="left_shin_c23" file="left_shin_c23.stl"/>
+    <mesh name="left_shin_c24" file="left_shin_c24.stl"/>
+    <mesh name="left_shin_c25" file="left_shin_c25.stl"/>
+    <mesh name="left_shin_c26" file="left_shin_c26.stl"/>
+    <mesh name="left_shin_c27" file="left_shin_c27.stl"/>
+    <mesh name="left_shin_c28" file="left_shin_c28.stl"/>
+    <mesh name="left_shin_c29" file="left_shin_c29.stl"/>
+    <mesh name="left_shin_c30" file="left_shin_c30.stl"/>
+    <mesh name="left_shin_c31" file="left_shin_c31.stl"/>
+    <mesh name="right_shin_c00" file="right_shin_c00.stl"/>
+    <mesh name="right_shin_c01" file="right_shin_c01.stl"/>
+    <mesh name="right_shin_c02" file="right_shin_c02.stl"/>
+    <mesh name="right_shin_c03" file="right_shin_c03.stl"/>
+    <mesh name="right_shin_c04" file="right_shin_c04.stl"/>
+    <mesh name="right_shin_c05" file="right_shin_c05.stl"/>
+    <mesh name="right_shin_c06" file="right_shin_c06.stl"/>
+    <mesh name="right_shin_c07" file="right_shin_c07.stl"/>
+    <mesh name="right_shin_c08" file="right_shin_c08.stl"/>
+    <mesh name="right_shin_c09" file="right_shin_c09.stl"/>
+    <mesh name="right_shin_c10" file="right_shin_c10.stl"/>
+    <mesh name="right_shin_c11" file="right_shin_c11.stl"/>
+    <mesh name="right_shin_c12" file="right_shin_c12.stl"/>
+    <mesh name="right_shin_c13" file="right_shin_c13.stl"/>
+    <mesh name="right_shin_c14" file="right_shin_c14.stl"/>
+    <mesh name="right_shin_c15" file="right_shin_c15.stl"/>
+    <mesh name="right_shin_c16" file="right_shin_c16.stl"/>
+    <mesh name="right_shin_c17" file="right_shin_c17.stl"/>
+    <mesh name="right_shin_c18" file="right_shin_c18.stl"/>
+    <mesh name="right_shin_c19" file="right_shin_c19.stl"/>
+    <mesh name="right_shin_c20" file="right_shin_c20.stl"/>
+    <mesh name="right_shin_c21" file="right_shin_c21.stl"/>
+    <mesh name="right_shin_c22" file="right_shin_c22.stl"/>
+    <mesh name="right_shin_c23" file="right_shin_c23.stl"/>
+    <mesh name="right_shin_c24" file="right_shin_c24.stl"/>
+    <mesh name="right_shin_c25" file="right_shin_c25.stl"/>
+    <mesh name="right_shin_c26" file="right_shin_c26.stl"/>
+    <mesh name="right_shin_c27" file="right_shin_c27.stl"/>
+    <mesh name="right_shin_c28" file="right_shin_c28.stl"/>
+    <mesh name="right_shin_c29" file="right_shin_c29.stl"/>
+    <mesh name="right_shin_c30" file="right_shin_c30.stl"/>
+    <mesh name="right_shin_c31" file="right_shin_c31.stl"/>
+    <mesh name="left_foot_c00" file="left_foot_c00.stl"/>
+    <mesh name="left_foot_c01" file="left_foot_c01.stl"/>
+    <mesh name="left_foot_c02" file="left_foot_c02.stl"/>
+    <mesh name="left_foot_c03" file="left_foot_c03.stl"/>
+    <mesh name="left_foot_c04" file="left_foot_c04.stl"/>
+    <mesh name="left_foot_c05" file="left_foot_c05.stl"/>
+    <mesh name="left_foot_c06" file="left_foot_c06.stl"/>
+    <mesh name="left_foot_c07" file="left_foot_c07.stl"/>
+    <mesh name="left_foot_c08" file="left_foot_c08.stl"/>
+    <mesh name="left_foot_c09" file="left_foot_c09.stl"/>
+    <mesh name="left_foot_c10" file="left_foot_c10.stl"/>
+    <mesh name="left_foot_c11" file="left_foot_c11.stl"/>
+    <mesh name="left_foot_c12" file="left_foot_c12.stl"/>
+    <mesh name="left_foot_c13" file="left_foot_c13.stl"/>
+    <mesh name="left_foot_c14" file="left_foot_c14.stl"/>
+    <mesh name="left_foot_c15" file="left_foot_c15.stl"/>
+    <mesh name="left_foot_c16" file="left_foot_c16.stl"/>
+    <mesh name="left_foot_c17" file="left_foot_c17.stl"/>
+    <mesh name="left_foot_c18" file="left_foot_c18.stl"/>
+    <mesh name="left_foot_c19" file="left_foot_c19.stl"/>
+    <mesh name="left_foot_c20" file="left_foot_c20.stl"/>
+    <mesh name="left_foot_c21" file="left_foot_c21.stl"/>
+    <mesh name="left_foot_c22" file="left_foot_c22.stl"/>
+    <mesh name="left_foot_c23" file="left_foot_c23.stl"/>
+    <mesh name="left_foot_c24" file="left_foot_c24.stl"/>
+    <mesh name="left_foot_c25" file="left_foot_c25.stl"/>
+    <mesh name="left_foot_c26" file="left_foot_c26.stl"/>
+    <mesh name="left_foot_c27" file="left_foot_c27.stl"/>
+    <mesh name="left_foot_c28" file="left_foot_c28.stl"/>
+    <mesh name="left_foot_c29" file="left_foot_c29.stl"/>
+    <mesh name="left_foot_c30" file="left_foot_c30.stl"/>
+    <mesh name="left_foot_c31" file="left_foot_c31.stl"/>
+    <mesh name="right_foot_c00" file="right_foot_c00.stl"/>
+    <mesh name="right_foot_c01" file="right_foot_c01.stl"/>
+    <mesh name="right_foot_c02" file="right_foot_c02.stl"/>
+    <mesh name="right_foot_c03" file="right_foot_c03.stl"/>
+    <mesh name="right_foot_c04" file="right_foot_c04.stl"/>
+    <mesh name="right_foot_c05" file="right_foot_c05.stl"/>
+    <mesh name="right_foot_c06" file="right_foot_c06.stl"/>
+    <mesh name="right_foot_c07" file="right_foot_c07.stl"/>
+    <mesh name="right_foot_c08" file="right_foot_c08.stl"/>
+    <mesh name="right_foot_c09" file="right_foot_c09.stl"/>
+    <mesh name="right_foot_c10" file="right_foot_c10.stl"/>
+    <mesh name="right_foot_c11" file="right_foot_c11.stl"/>
+    <mesh name="right_foot_c12" file="right_foot_c12.stl"/>
+    <mesh name="right_foot_c13" file="right_foot_c13.stl"/>
+    <mesh name="right_foot_c14" file="right_foot_c14.stl"/>
+    <mesh name="right_foot_c15" file="right_foot_c15.stl"/>
+    <mesh name="right_foot_c16" file="right_foot_c16.stl"/>
+    <mesh name="right_foot_c17" file="right_foot_c17.stl"/>
+    <mesh name="right_foot_c18" file="right_foot_c18.stl"/>
+    <mesh name="right_foot_c19" file="right_foot_c19.stl"/>
+    <mesh name="right_foot_c20" file="right_foot_c20.stl"/>
+    <mesh name="right_foot_c21" file="right_foot_c21.stl"/>
+    <mesh name="right_foot_c22" file="right_foot_c22.stl"/>
+    <mesh name="right_foot_c23" file="right_foot_c23.stl"/>
+    <mesh name="right_foot_c24" file="right_foot_c24.stl"/>
+    <mesh name="right_foot_c25" file="right_foot_c25.stl"/>
+    <mesh name="right_foot_c26" file="right_foot_c26.stl"/>
+    <mesh name="right_foot_c27" file="right_foot_c27.stl"/>
+    <mesh name="right_foot_c28" file="right_foot_c28.stl"/>
+    <mesh name="right_foot_c29" file="right_foot_c29.stl"/>
+    <mesh name="right_foot_c30" file="right_foot_c30.stl"/>
+    <mesh name="right_foot_c31" file="right_foot_c31.stl"/>
+  </asset>
+  <worldbody>
+    <body name="torso" pos="0 0 0.284375">
+      <freejoint name="root"/>
+      <inertial pos="0.00295294 0.00185334 0.067269" mass="0.80657" fullinertia="2.0810e-03 1.6975e-03 1.7808e-03 4.9213e-05 4.7257e-05 4.3955e-05"/>
+      <geom class="visual" mesh="torso_pla" rgba="0.80 0.81 0.84 1"/>
+      <geom class="collision" mesh="torso_body_c00"/>
+      <geom class="collision" mesh="torso_body_c01"/>
+      <geom class="collision" mesh="torso_body_c02"/>
+      <geom class="collision" mesh="torso_body_c03"/>
+      <geom class="collision" mesh="torso_body_c04"/>
+      <geom class="collision" mesh="torso_body_c05"/>
+      <geom class="collision" mesh="torso_body_c06"/>
+      <geom class="collision" mesh="torso_body_c07"/>
+      <geom class="collision" mesh="torso_body_c08"/>
+      <geom class="collision" mesh="torso_body_c09"/>
+      <geom class="collision" mesh="torso_body_c10"/>
+      <geom class="collision" mesh="torso_body_c11"/>
+      <geom class="collision" mesh="torso_body_c12"/>
+      <geom class="collision" mesh="torso_body_c13"/>
+      <geom class="collision" mesh="torso_body_c14"/>
+      <geom class="collision" mesh="torso_body_c15"/>
+      <geom class="collision" mesh="torso_body_c16"/>
+      <geom class="collision" mesh="torso_body_c17"/>
+      <geom class="collision" mesh="torso_body_c18"/>
+      <geom class="collision" mesh="torso_body_c19"/>
+      <geom class="collision" mesh="torso_body_c20"/>
+      <geom class="collision" mesh="torso_body_c21"/>
+      <geom class="collision" mesh="torso_body_c22"/>
+      <geom class="collision" mesh="torso_body_c23"/>
+      <geom class="collision" mesh="torso_body_c24"/>
+      <geom class="collision" mesh="torso_body_c25"/>
+      <geom class="collision" mesh="torso_body_c26"/>
+      <geom class="collision" mesh="torso_body_c27"/>
+      <geom class="collision" mesh="torso_body_c28"/>
+      <geom class="collision" mesh="torso_body_c29"/>
+      <geom class="collision" mesh="torso_body_c30"/>
+      <geom class="collision" mesh="torso_body_c31"/>
+      <geom class="collision" mesh="torso_head_c00"/>
+      <site name="imu" pos="-0.03 0.046 0.118525" size="0.005" rgba="1 0 0 1"/>
+      <body name="left_hip" pos="0 0.04 0">
+        <joint name="left_hip_roll" axis="1 0 0"/>
+        <inertial pos="-0.000203126 0.0102138 -0.018923" mass="0.18815" fullinertia="1.4431e-04 1.2678e-04 7.2495e-05 3.0551e-07 1.3914e-07 9.9978e-07"/>
+        <geom class="visual" mesh="left_hip_pla" rgba="0.80 0.81 0.84 1"/>
+        <geom class="visual" mesh="left_hip_servo" rgba="0.18 0.19 0.22 1"/>
+        <geom class="collision" mesh="left_hip_c00"/>
+        <geom class="collision" mesh="left_hip_c01"/>
+        <geom class="collision" mesh="left_hip_c02"/>
+        <geom class="collision" mesh="left_hip_c03"/>
+        <geom class="collision" mesh="left_hip_c04"/>
+        <geom class="collision" mesh="left_hip_c05"/>
+        <geom class="collision" mesh="left_hip_c06"/>
+        <geom class="collision" mesh="left_hip_c07"/>
+        <geom class="collision" mesh="left_hip_c08"/>
+        <geom class="collision" mesh="left_hip_c09"/>
+        <geom class="collision" mesh="left_hip_c10"/>
+        <geom class="collision" mesh="left_hip_c11"/>
+        <geom class="collision" mesh="left_hip_c12"/>
+        <geom class="collision" mesh="left_hip_c13"/>
+        <geom class="collision" mesh="left_hip_c14"/>
+        <geom class="collision" mesh="left_hip_c15"/>
+        <geom class="collision" mesh="left_hip_c16"/>
+        <geom class="collision" mesh="left_hip_c17"/>
+        <geom class="collision" mesh="left_hip_c18"/>
+        <geom class="collision" mesh="left_hip_c19"/>
+        <geom class="collision" mesh="left_hip_c20"/>
+        <geom class="collision" mesh="left_hip_c21"/>
+        <geom class="collision" mesh="left_hip_c22"/>
+        <geom class="collision" mesh="left_hip_c23"/>
+        <geom class="collision" mesh="left_hip_c24"/>
+        <geom class="collision" mesh="left_hip_c25"/>
+        <geom class="collision" mesh="left_hip_c26"/>
+        <geom class="collision" mesh="left_hip_c27"/>
+        <geom class="collision" mesh="left_hip_c28"/>
+        <geom class="collision" mesh="left_hip_c29"/>
+        <geom class="collision" mesh="left_hip_c30"/>
+        <geom class="collision" mesh="left_hip_c31"/>
+        <body name="left_thigh" pos="0 0.01 -0.049375">
+          <joint name="left_hip_pitch" axis="0 1 0"/>
+          <inertial pos="-5.09923e-05 0.000274842 -0.0729579" mass="0.12583" fullinertia="1.8710e-04 1.5735e-04 4.7544e-05 -4.7981e-08 -1.1107e-06 1.0651e-06"/>
+          <geom class="visual" mesh="left_thigh_pla" rgba="0.80 0.81 0.84 1"/>
+          <geom class="visual" mesh="left_thigh_servo" rgba="0.18 0.19 0.22 1"/>
+          <geom class="collision" mesh="left_thigh_c00"/>
+          <geom class="collision" mesh="left_thigh_c01"/>
+          <geom class="collision" mesh="left_thigh_c02"/>
+          <geom class="collision" mesh="left_thigh_c03"/>
+          <geom class="collision" mesh="left_thigh_c04"/>
+          <geom class="collision" mesh="left_thigh_c05"/>
+          <geom class="collision" mesh="left_thigh_c06"/>
+          <geom class="collision" mesh="left_thigh_c07"/>
+          <geom class="collision" mesh="left_thigh_c08"/>
+          <geom class="collision" mesh="left_thigh_c09"/>
+          <geom class="collision" mesh="left_thigh_c10"/>
+          <geom class="collision" mesh="left_thigh_c11"/>
+          <geom class="collision" mesh="left_thigh_c12"/>
+          <geom class="collision" mesh="left_thigh_c13"/>
+          <geom class="collision" mesh="left_thigh_c14"/>
+          <geom class="collision" mesh="left_thigh_c15"/>
+          <geom class="collision" mesh="left_thigh_c16"/>
+          <geom class="collision" mesh="left_thigh_c17"/>
+          <geom class="collision" mesh="left_thigh_c18"/>
+          <geom class="collision" mesh="left_thigh_c19"/>
+          <geom class="collision" mesh="left_thigh_c20"/>
+          <geom class="collision" mesh="left_thigh_c21"/>
+          <geom class="collision" mesh="left_thigh_c22"/>
+          <geom class="collision" mesh="left_thigh_c23"/>
+          <geom class="collision" mesh="left_thigh_c24"/>
+          <geom class="collision" mesh="left_thigh_c25"/>
+          <geom class="collision" mesh="left_thigh_c26"/>
+          <geom class="collision" mesh="left_thigh_c27"/>
+          <geom class="collision" mesh="left_thigh_c28"/>
+          <geom class="collision" mesh="left_thigh_c29"/>
+          <geom class="collision" mesh="left_thigh_c30"/>
+          <geom class="collision" mesh="left_thigh_c31"/>
+          <body name="left_shin" pos="0 0 -0.1">
+            <joint name="left_knee" axis="0 1 0"/>
+            <inertial pos="-0.000187004 0.000324196 -0.0730811" mass="0.12397" fullinertia="1.8495e-04 1.5467e-04 4.6391e-05 -7.7511e-08 7.1477e-07 9.4242e-07"/>
+            <geom class="visual" mesh="left_shin_pla" rgba="0.80 0.81 0.84 1"/>
+            <geom class="visual" mesh="left_shin_servo" rgba="0.18 0.19 0.22 1"/>
+            <geom class="collision" mesh="left_shin_c00"/>
+            <geom class="collision" mesh="left_shin_c01"/>
+            <geom class="collision" mesh="left_shin_c02"/>
+            <geom class="collision" mesh="left_shin_c03"/>
+            <geom class="collision" mesh="left_shin_c04"/>
+            <geom class="collision" mesh="left_shin_c05"/>
+            <geom class="collision" mesh="left_shin_c06"/>
+            <geom class="collision" mesh="left_shin_c07"/>
+            <geom class="collision" mesh="left_shin_c08"/>
+            <geom class="collision" mesh="left_shin_c09"/>
+            <geom class="collision" mesh="left_shin_c10"/>
+            <geom class="collision" mesh="left_shin_c11"/>
+            <geom class="collision" mesh="left_shin_c12"/>
+            <geom class="collision" mesh="left_shin_c13"/>
+            <geom class="collision" mesh="left_shin_c14"/>
+            <geom class="collision" mesh="left_shin_c15"/>
+            <geom class="collision" mesh="left_shin_c16"/>
+            <geom class="collision" mesh="left_shin_c17"/>
+            <geom class="collision" mesh="left_shin_c18"/>
+            <geom class="collision" mesh="left_shin_c19"/>
+            <geom class="collision" mesh="left_shin_c20"/>
+            <geom class="collision" mesh="left_shin_c21"/>
+            <geom class="collision" mesh="left_shin_c22"/>
+            <geom class="collision" mesh="left_shin_c23"/>
+            <geom class="collision" mesh="left_shin_c24"/>
+            <geom class="collision" mesh="left_shin_c25"/>
+            <geom class="collision" mesh="left_shin_c26"/>
+            <geom class="collision" mesh="left_shin_c27"/>
+            <geom class="collision" mesh="left_shin_c28"/>
+            <geom class="collision" mesh="left_shin_c29"/>
+            <geom class="collision" mesh="left_shin_c30"/>
+            <geom class="collision" mesh="left_shin_c31"/>
+            <body name="left_foot" pos="0 0 -0.1">
+              <joint name="left_ankle" axis="0 1 0"/>
+              <inertial pos="0.00914078 0.000338045 -0.0216816" mass="0.07158" fullinertia="3.5941e-05 5.9633e-05 7.8282e-05 8.4656e-08 3.0226e-06 6.9721e-08"/>
+              <geom class="visual" mesh="left_foot_pla" rgba="0.80 0.81 0.84 1"/>
+              <geom class="visual" mesh="left_foot_tpu" rgba="0.12 0.12 0.13 1"/>
+              <geom class="sole" mesh="left_foot_c00"/>
+              <geom class="sole" mesh="left_foot_c01"/>
+              <geom class="sole" mesh="left_foot_c02"/>
+              <geom class="sole" mesh="left_foot_c03"/>
+              <geom class="sole" mesh="left_foot_c04"/>
+              <geom class="sole" mesh="left_foot_c05"/>
+              <geom class="sole" mesh="left_foot_c06"/>
+              <geom class="sole" mesh="left_foot_c07"/>
+              <geom class="sole" mesh="left_foot_c08"/>
+              <geom class="sole" mesh="left_foot_c09"/>
+              <geom class="sole" mesh="left_foot_c10"/>
+              <geom class="sole" mesh="left_foot_c11"/>
+              <geom class="sole" mesh="left_foot_c12"/>
+              <geom class="sole" mesh="left_foot_c13"/>
+              <geom class="sole" mesh="left_foot_c14"/>
+              <geom class="sole" mesh="left_foot_c15"/>
+              <geom class="sole" mesh="left_foot_c16"/>
+              <geom class="sole" mesh="left_foot_c17"/>
+              <geom class="sole" mesh="left_foot_c18"/>
+              <geom class="sole" mesh="left_foot_c19"/>
+              <geom class="sole" mesh="left_foot_c20"/>
+              <geom class="sole" mesh="left_foot_c21"/>
+              <geom class="sole" mesh="left_foot_c22"/>
+              <geom class="sole" mesh="left_foot_c23"/>
+              <geom class="sole" mesh="left_foot_c24"/>
+              <geom class="sole" mesh="left_foot_c25"/>
+              <geom class="sole" mesh="left_foot_c26"/>
+              <geom class="sole" mesh="left_foot_c27"/>
+              <geom class="sole" mesh="left_foot_c28"/>
+              <geom class="sole" mesh="left_foot_c29"/>
+              <geom class="sole" mesh="left_foot_c30"/>
+              <geom class="sole" mesh="left_foot_c31"/>
+              <site name="left_foot_sole" pos="0.0125 0 -0.035" size="0.004" rgba="0 0 1 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right_hip" pos="0 -0.04 0">
+        <joint name="right_hip_roll" axis="1 0 0"/>
+        <inertial pos="-0.000220108 -0.0102138 -0.01894" mass="0.18815" fullinertia="1.4419e-04 1.2666e-04 7.2494e-05 -3.0438e-07 7.4073e-08 -9.9914e-07"/>
+        <geom class="visual" mesh="right_hip_pla" rgba="0.80 0.81 0.84 1"/>
+        <geom class="visual" mesh="right_hip_servo" rgba="0.18 0.19 0.22 1"/>
+        <geom class="collision" mesh="right_hip_c00"/>
+        <geom class="collision" mesh="right_hip_c01"/>
+        <geom class="collision" mesh="right_hip_c02"/>
+        <geom class="collision" mesh="right_hip_c03"/>
+        <geom class="collision" mesh="right_hip_c04"/>
+        <geom class="collision" mesh="right_hip_c05"/>
+        <geom class="collision" mesh="right_hip_c06"/>
+        <geom class="collision" mesh="right_hip_c07"/>
+        <geom class="collision" mesh="right_hip_c08"/>
+        <geom class="collision" mesh="right_hip_c09"/>
+        <geom class="collision" mesh="right_hip_c10"/>
+        <geom class="collision" mesh="right_hip_c11"/>
+        <geom class="collision" mesh="right_hip_c12"/>
+        <geom class="collision" mesh="right_hip_c13"/>
+        <geom class="collision" mesh="right_hip_c14"/>
+        <geom class="collision" mesh="right_hip_c15"/>
+        <geom class="collision" mesh="right_hip_c16"/>
+        <geom class="collision" mesh="right_hip_c17"/>
+        <geom class="collision" mesh="right_hip_c18"/>
+        <geom class="collision" mesh="right_hip_c19"/>
+        <geom class="collision" mesh="right_hip_c20"/>
+        <geom class="collision" mesh="right_hip_c21"/>
+        <geom class="collision" mesh="right_hip_c22"/>
+        <geom class="collision" mesh="right_hip_c23"/>
+        <geom class="collision" mesh="right_hip_c24"/>
+        <geom class="collision" mesh="right_hip_c25"/>
+        <geom class="collision" mesh="right_hip_c26"/>
+        <geom class="collision" mesh="right_hip_c27"/>
+        <geom class="collision" mesh="right_hip_c28"/>
+        <geom class="collision" mesh="right_hip_c29"/>
+        <geom class="collision" mesh="right_hip_c30"/>
+        <geom class="collision" mesh="right_hip_c31"/>
+        <body name="right_thigh" pos="0 -0.01 -0.049375">
+          <joint name="right_hip_pitch" axis="0 -1 0"/>
+          <inertial pos="-7.73461e-05 -0.00027485 -0.0729579" mass="0.12583" fullinertia="1.8710e-04 1.5735e-04 4.7544e-05 4.9309e-08 -1.1565e-06 -1.0651e-06"/>
+          <geom class="visual" mesh="right_thigh_pla" rgba="0.80 0.81 0.84 1"/>
+          <geom class="visual" mesh="right_thigh_servo" rgba="0.18 0.19 0.22 1"/>
+          <geom class="collision" mesh="right_thigh_c00"/>
+          <geom class="collision" mesh="right_thigh_c01"/>
+          <geom class="collision" mesh="right_thigh_c02"/>
+          <geom class="collision" mesh="right_thigh_c03"/>
+          <geom class="collision" mesh="right_thigh_c04"/>
+          <geom class="collision" mesh="right_thigh_c05"/>
+          <geom class="collision" mesh="right_thigh_c06"/>
+          <geom class="collision" mesh="right_thigh_c07"/>
+          <geom class="collision" mesh="right_thigh_c08"/>
+          <geom class="collision" mesh="right_thigh_c09"/>
+          <geom class="collision" mesh="right_thigh_c10"/>
+          <geom class="collision" mesh="right_thigh_c11"/>
+          <geom class="collision" mesh="right_thigh_c12"/>
+          <geom class="collision" mesh="right_thigh_c13"/>
+          <geom class="collision" mesh="right_thigh_c14"/>
+          <geom class="collision" mesh="right_thigh_c15"/>
+          <geom class="collision" mesh="right_thigh_c16"/>
+          <geom class="collision" mesh="right_thigh_c17"/>
+          <geom class="collision" mesh="right_thigh_c18"/>
+          <geom class="collision" mesh="right_thigh_c19"/>
+          <geom class="collision" mesh="right_thigh_c20"/>
+          <geom class="collision" mesh="right_thigh_c21"/>
+          <geom class="collision" mesh="right_thigh_c22"/>
+          <geom class="collision" mesh="right_thigh_c23"/>
+          <geom class="collision" mesh="right_thigh_c24"/>
+          <geom class="collision" mesh="right_thigh_c25"/>
+          <geom class="collision" mesh="right_thigh_c26"/>
+          <geom class="collision" mesh="right_thigh_c27"/>
+          <geom class="collision" mesh="right_thigh_c28"/>
+          <geom class="collision" mesh="right_thigh_c29"/>
+          <geom class="collision" mesh="right_thigh_c30"/>
+          <geom class="collision" mesh="right_thigh_c31"/>
+          <body name="right_shin" pos="0 0 -0.1">
+            <joint name="right_knee" axis="0 -1 0"/>
+            <inertial pos="-0.000213727 -0.000324191 -0.0730812" mass="0.12397" fullinertia="1.8495e-04 1.5466e-04 4.6390e-05 7.9012e-08 6.6924e-07 -9.4239e-07"/>
+            <geom class="visual" mesh="right_shin_pla" rgba="0.80 0.81 0.84 1"/>
+            <geom class="visual" mesh="right_shin_servo" rgba="0.18 0.19 0.22 1"/>
+            <geom class="collision" mesh="right_shin_c00"/>
+            <geom class="collision" mesh="right_shin_c01"/>
+            <geom class="collision" mesh="right_shin_c02"/>
+            <geom class="collision" mesh="right_shin_c03"/>
+            <geom class="collision" mesh="right_shin_c04"/>
+            <geom class="collision" mesh="right_shin_c05"/>
+            <geom class="collision" mesh="right_shin_c06"/>
+            <geom class="collision" mesh="right_shin_c07"/>
+            <geom class="collision" mesh="right_shin_c08"/>
+            <geom class="collision" mesh="right_shin_c09"/>
+            <geom class="collision" mesh="right_shin_c10"/>
+            <geom class="collision" mesh="right_shin_c11"/>
+            <geom class="collision" mesh="right_shin_c12"/>
+            <geom class="collision" mesh="right_shin_c13"/>
+            <geom class="collision" mesh="right_shin_c14"/>
+            <geom class="collision" mesh="right_shin_c15"/>
+            <geom class="collision" mesh="right_shin_c16"/>
+            <geom class="collision" mesh="right_shin_c17"/>
+            <geom class="collision" mesh="right_shin_c18"/>
+            <geom class="collision" mesh="right_shin_c19"/>
+            <geom class="collision" mesh="right_shin_c20"/>
+            <geom class="collision" mesh="right_shin_c21"/>
+            <geom class="collision" mesh="right_shin_c22"/>
+            <geom class="collision" mesh="right_shin_c23"/>
+            <geom class="collision" mesh="right_shin_c24"/>
+            <geom class="collision" mesh="right_shin_c25"/>
+            <geom class="collision" mesh="right_shin_c26"/>
+            <geom class="collision" mesh="right_shin_c27"/>
+            <geom class="collision" mesh="right_shin_c28"/>
+            <geom class="collision" mesh="right_shin_c29"/>
+            <geom class="collision" mesh="right_shin_c30"/>
+            <geom class="collision" mesh="right_shin_c31"/>
+            <body name="right_foot" pos="0 0 -0.1">
+              <joint name="right_ankle" axis="0 -1 0"/>
+              <inertial pos="0.00913914 -0.00033803 -0.0216816" mass="0.07158" fullinertia="3.5941e-05 5.9635e-05 7.8284e-05 -8.4733e-08 3.0252e-06 -6.9720e-08"/>
+              <geom class="visual" mesh="right_foot_pla" rgba="0.80 0.81 0.84 1"/>
+              <geom class="visual" mesh="right_foot_tpu" rgba="0.12 0.12 0.13 1"/>
+              <geom class="sole" mesh="right_foot_c00"/>
+              <geom class="sole" mesh="right_foot_c01"/>
+              <geom class="sole" mesh="right_foot_c02"/>
+              <geom class="sole" mesh="right_foot_c03"/>
+              <geom class="sole" mesh="right_foot_c04"/>
+              <geom class="sole" mesh="right_foot_c05"/>
+              <geom class="sole" mesh="right_foot_c06"/>
+              <geom class="sole" mesh="right_foot_c07"/>
+              <geom class="sole" mesh="right_foot_c08"/>
+              <geom class="sole" mesh="right_foot_c09"/>
+              <geom class="sole" mesh="right_foot_c10"/>
+              <geom class="sole" mesh="right_foot_c11"/>
+              <geom class="sole" mesh="right_foot_c12"/>
+              <geom class="sole" mesh="right_foot_c13"/>
+              <geom class="sole" mesh="right_foot_c14"/>
+              <geom class="sole" mesh="right_foot_c15"/>
+              <geom class="sole" mesh="right_foot_c16"/>
+              <geom class="sole" mesh="right_foot_c17"/>
+              <geom class="sole" mesh="right_foot_c18"/>
+              <geom class="sole" mesh="right_foot_c19"/>
+              <geom class="sole" mesh="right_foot_c20"/>
+              <geom class="sole" mesh="right_foot_c21"/>
+              <geom class="sole" mesh="right_foot_c22"/>
+              <geom class="sole" mesh="right_foot_c23"/>
+              <geom class="sole" mesh="right_foot_c24"/>
+              <geom class="sole" mesh="right_foot_c25"/>
+              <geom class="sole" mesh="right_foot_c26"/>
+              <geom class="sole" mesh="right_foot_c27"/>
+              <geom class="sole" mesh="right_foot_c28"/>
+              <geom class="sole" mesh="right_foot_c29"/>
+              <geom class="sole" mesh="right_foot_c30"/>
+              <geom class="sole" mesh="right_foot_c31"/>
+              <site name="right_foot_sole" pos="0.0125 0 -0.035" size="0.004" rgba="0 0 1 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="left_hip_roll" joint="left_hip_roll"/>
+    <position name="left_hip_pitch" joint="left_hip_pitch"/>
+    <position name="left_knee" joint="left_knee"/>
+    <position name="left_ankle" joint="left_ankle"/>
+    <position name="right_hip_roll" joint="right_hip_roll"/>
+    <position name="right_hip_pitch" joint="right_hip_pitch"/>
+    <position name="right_knee" joint="right_knee"/>
+    <position name="right_ankle" joint="right_ankle"/>
+  </actuator>
+  <sensor>
+    <framequat name="imu_quat" objtype="site" objname="imu"/>
+    <gyro name="imu_gyro" site="imu"/>
+    <accelerometer name="imu_accel" site="imu"/>
+    <jointpos name="left_hip_roll_pos" joint="left_hip_roll"/>
+    <jointpos name="left_hip_pitch_pos" joint="left_hip_pitch"/>
+    <jointpos name="left_knee_pos" joint="left_knee"/>
+    <jointpos name="left_ankle_pos" joint="left_ankle"/>
+    <jointpos name="right_hip_roll_pos" joint="right_hip_roll"/>
+    <jointpos name="right_hip_pitch_pos" joint="right_hip_pitch"/>
+    <jointpos name="right_knee_pos" joint="right_knee"/>
+    <jointpos name="right_ankle_pos" joint="right_ankle"/>
+  </sensor>
+  <keyframe><key name="stand" qpos="0 0 0.28500 1 0 0 0 0 0 0 0 0 0 0 0"/></keyframe>
+</mujoco>

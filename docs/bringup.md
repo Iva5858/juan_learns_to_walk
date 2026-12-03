@@ -46,7 +46,7 @@ polarity at the first servo of each cable chain.
 
 ## 3. Dashboard, still nothing moves
 
-`python3 -m robot.dashboard`, open `http://isaacpi.local:8000` on the computer and on the phone.
+`python3 -m robot.dashboard`, open `http://<pi-name>.local:8000` on the computer and on the phone.
 
 | # | Test | Expect |
 |---|---|---|
@@ -117,14 +117,14 @@ polarity at the first servo of each cable chain.
 
 ## 9. Walking (policy on the robot)
 
-Before: `python scripts/export_policy.py runs/v7/juan_v7_8_best` on the computer (already done for
-v7_8_best: `robot/policies/juan_v7_8_best.npz`), then `git pull` on the Pi.
+Before: `python scripts/export_policy.py runs/<generation>/<name>` on the computer (writes
+`robot/policies/<name>.npz`; the walk role's policy in `robot/policies/roles.json` is already exported), then `git pull` on the Pi.
 
 | # | Test | Expect |
 |---|---|---|
 | 9.1 | Hanging, feet off the ground: Boot, then Start the policy (command: stand still) | it starts; small leg motions; "step" time under ~5 ms of 20, "late" stays near 0 |
 | 9.2 | Hanging: forward 0.1 | the legs step in a regular rhythm, both legs alike (mirror image), no buzzing or jerks; Stop (hold) freezes it |
-| 9.3 | Hanging: close the browser tab while it runs | after 1 s the command goes to stand still, after 3 s it stops and holds |
+| 9.3 | Hanging: close the browser tab while it runs | after 2 s the command goes to stand still, after 6 s it stops and holds |
 | 9.4 | Hanging: tilt the robot past 40° by hand while it runs | it stops and goes limp |
 | 9.5 | On the floor, harness slack: Boot, Start, stand still for 30 s | stands; lean stays within a few degrees |
 | 9.6 | On the floor: forward 0.05, then 0.1, 0.15... | walks; stop at the first stumble (Space = stand still, Esc = stop) |

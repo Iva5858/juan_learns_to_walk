@@ -136,6 +136,113 @@ def clip_commands(cfg, speed_max):
     return clips
 
 
+# A session driven like the dashboard: (time s, forward speed m/s the driver asks for), reached at SESSION_RAMP (the
+# arrow keys step 0.05 m/s; the page eases speed down). Starting, speeding up and stopping are where the real robot
+# falls, so every clip has them. None = end.
+SESSION_SCRIPT = ((0.0, 0.0), (2.0, 0.3), (6.0, 0.6), (10.0, 0.0), (12.5, 0.3), (15.5, 0.0), (17.5, None))
+SESSION_RAMP = 0.5          # m/s per s
+# The robots a session is filmed on, side by side, easiest first: (label, seed, randomization strength, shoves m/s).
+# "training" = the strength and shove level the run is training at right now (its curricula), "cap" = the strongest
+# shove the run trains with (push_velocity, never more: stronger shoves than training's are not a fair test), so the
+# clip shows what
+# the policy is being asked to handle, not only the easy cases. Each randomized panel films the first robot from its
+# seed (seed, seed+100, ...) that can stand with the servos locked: some full-strength draws with joint play cannot,
+# and filming those shows nothing about the policy. The first two panels are the real Juan's range.
+SESSION_ROBOTS = (("nominal robot", None, 0.0, 0.0),
+                  ("randomized", 1, 0.5, 0.0),
+                  ("as in training", 2, "training", "training"),
+                  ("hardest", 3, 1.0, "cap"))   # "cap" = the run's own shove limit (push_velocity)
+
+
+def session_envs(cfg, size=(240, 320)):
+    """The robots a session is filmed on (SESSION_ROBOTS): (label, seed or None, env, strength, shoves). No curricula."""
+    out = []
+    for label, seed, strength, shoves in SESSION_ROBOTS:
+        c = EnvConfig.from_dict(cfg.to_dict())
+        r = c.randomization
+        shoves = r.push_velocity if shoves == "cap" else shoves
+        r.physics_curriculum, r.push_curriculum = False, False
+        r.enabled = r.enabled and seed is not None
+        r.push_velocity = 0.0
+        env = BipedEnv(c, render_mode="rgb_array", height=size[0], width=size[1])
+        out.append((label, seed, env, strength, shoves))
+    return out
+
+
+def _caption(frame, lines, alert=None):
+    """The frame with a text bar on top: lines of white text, and `alert` in red."""
+    from PIL import Image, ImageDraw
+    img = Image.fromarray(frame)
+    draw = ImageDraw.Draw(img)
+    rows = len(lines) + (alert is not None)
+    draw.rectangle((0, 0, img.width, 4 + 12 * rows), fill=(0, 0, 0))
+    for i, text in enumerate(lines):
+        draw.text((4, 2 + 12 * i), text, fill=(255, 255, 255))
+    if alert is not None:
+        draw.text((4, 2 + 12 * len(lines)), alert, fill=(255, 70, 70))
+    return np.asarray(img)
+
+
+def film_session(act, envs, delay=None, every=4, training=(1.0, 0.3)):
+    """Drive every robot in `envs` (session_envs) through SESSION_SCRIPT with policy `act(obs) -> action`, the way the
+    robot is driven: settled at home, the policy takes over standing, then the dashboard's commands. Returns (frames
+    side by side, one per `every` control steps; per robot (label, ended at s or None, metres forward, "FELL" or
+    "HARDWARE LIMIT")). `training`: (randomization strength, shove m/s) the run trains at now, for the panels set to
+    "training"."""
+    state = []
+    for label, seed, env, strength, shoves in envs:
+        strength = training[0] if strength == "training" else strength
+        shoves = training[1] if shoves == "training" else shoves
+        env.curriculum.difficulty = float(strength)
+        env.cfg.randomization.push_velocity = float(shoves) if env.cfg.randomization.enabled else 0.0
+        if seed is not None:   # a robot that can stand at all (BipedEnv.can_stand): the first from seed, seed+100, ...
+            for tries in range(30):
+                env.reset(seed=seed + 100 * tries)
+                if env.can_stand(seconds=5.0):   # 1.5 s let robots through that fall within 15 s (Dec 3)
+                    break
+            seed += 100 * tries
+        label = "nominal robot" if seed is None else \
+            f"{label} #{seed}: strength {strength:.2f}" + (f", shoves {shoves:.2f}" if shoves else "")
+        env.reset(seed=seed or 0)
+        if seed is None and delay is not None:
+            env.servo.action_delay = delay
+        env.settle_at_home()
+        obs = env.start_policy()
+        env.set_command(0.0)
+        state.append({"label": label, "env": env, "obs": obs, "fell": None, "why": "", "xy": env.data.qpos[:2].copy(),
+                      "yaw": env.yaw(), "dist": 0.0, "frame": env.render()})
+    dt, t, cmd, frames, k = envs[0][2].dt, 0.0, 0.0, [], 0
+    script = list(SESSION_SCRIPT)
+    while True:
+        while len(script) > 1 and t >= script[1][0]:
+            script.pop(0)
+        goal = script[0][1]
+        if goal is None:
+            break
+        cmd = goal if abs(goal - cmd) <= SESSION_RAMP * dt else cmd + np.sign(goal - cmd) * SESSION_RAMP * dt
+        for s in state:
+            if s["fell"] is not None:
+                continue
+            env = s["env"]
+            env.set_command(float(cmd))
+            s["obs"], _, terminated, _, info = env.step(act(s["obs"]))
+            s["dist"] = env.moved_since(s["xy"], s["yaw"])[0]
+            if terminated:   # a fall, or a hardware limit (landing too hard, joint forced too fast): the episode ends
+                s["fell"], s["why"] = t + dt, "HARDWARE LIMIT" if info.get("broke") else "FELL"
+        if k % every == 0:
+            panels = []
+            for s in state:
+                if s["fell"] is None or s["fell"] > t - dt:
+                    s["frame"] = s["env"].render()
+                alert = None if s["fell"] is None else f"{s['why']} at {s['fell']:.1f} s"
+                panels.append(_caption(s["frame"], [s["label"], f"t {t:4.1f} s  command {cmd:.2f} m/s",
+                                                     f"walked {s['dist']:+.2f} m"], alert))
+            frames.append(np.concatenate(panels, axis=1))
+        t += dt
+        k += 1
+    return frames, [(s["label"], s["fell"], s["dist"], s["why"]) for s in state]
+
+
 class VideoRecorder(BaseCallback):
     """Every `freq` steps, film the current policy on the nominal robot (with the shortest servo delay
     it trains with: policies trained only with delay fall without any), one clip per kind of command it
@@ -147,6 +254,11 @@ class VideoRecorder(BaseCallback):
     mode="stand" films standing instead (STAND_SCRIPT): stopping from a walk forward and backward, and a
     shove of `shove` m/s from behind, in front and the side while standing; the file name says whether it
     stayed up and how far one foot ended ahead of the other.
+
+    mode="session" films what to expect on the robot (film_session): driven like the dashboard (stand, start,
+    speed up, stop, start again), side by side on the nominal robot, a randomized one at half strength, one at the
+    strength and shoves the run trains at right now, and one at full strength with 0.3 m/s shoves; captioned with
+    the command, the distance and any fall. The file name counts the endings and marks each panel (o up, x ended).
     """
     # (seconds, event): ("walk", forward m/s) / ("stop",) / ("shove", direction deg, robot frame: 0 = pushed
     # forward, 180 = backward, 90 = to its left) / ("end",)
@@ -158,6 +270,7 @@ class VideoRecorder(BaseCallback):
         super().__init__()
         self.mode, self.shove, self.tensorboard = mode, shove, tensorboard
         cfg = EnvConfig.from_dict(cfg.to_dict())
+        self.session = session_envs(cfg, size) if mode == "session" else None
         # the shortest delay it trains with: the nominal robot's in perfect-physics stages
         rc = cfg.randomization
         # (a delay range on the nominal robot: its longest, the closest to the robot's; free-run policies trained on
@@ -230,6 +343,26 @@ class VideoRecorder(BaseCallback):
         self._last = self.num_timesteps
         fps = round(1 / self.env.dt) // 2
         self.video_dir.mkdir(parents=True, exist_ok=True)
+        if self.mode == "session":
+            norm = self.model.get_vec_normalize_env()
+            act = lambda o: self.model.predict(norm.normalize_obs(o), deterministic=True)[0]
+            states = self.training_env.env_method("curriculum_state")
+            rc = self.model.get_env().get_attr("cfg")[0].randomization
+            strength = float(np.mean([st["difficulty"] for st in states])) if rc.physics_curriculum else 1.0
+            shoves = min(float(np.mean([np.mean(st["push_level"]) for st in states])), rc.push_velocity) \
+                if rc.push_curriculum else rc.push_velocity
+            frames, results = film_session(act, self.session, delay=self.delay, training=(strength, shoves))
+            fps = round(1 / self.env.dt) // 4
+            frames = end_of_clip(frames, fps)
+            falls = sum(fell is not None for _, fell, _, _ in results)
+            self.logger.record("video/session_falls", falls)
+            self.logger.record("video/session_nominal_m", results[0][2])
+            ended = "".join("x" if r[1] is not None else "o" for r in results)   # per panel, easiest first: o up, x ended
+            name = (f"step_{self.num_timesteps // 1000:06d}k_session_fell{falls}of{len(results)}_{ended}"
+                    f"_nominal{results[0][2]:+.2f}m.mp4")
+            imageio.mimsave(self.video_dir / name, frames, fps=fps)
+            imageio.mimsave(self.video_dir / "latest.mp4", frames, fps=fps)
+            return True
         if self.mode == "stand":
             frames, fell, stagger = self._stand_clip()
             frames = end_of_clip(frames, fps)
@@ -362,3 +495,29 @@ class SaveVecNormalize(BaseCallback):
     def _on_step(self):
         self.model.get_vec_normalize_env().save(self.path)
         return True
+
+
+class StallStop(BaseCallback):
+    """Ends training (normally: final model saved, finetune.sh goes on to export and test) when the curricula
+    stop rising: no new high of the mean physics strength plus mean top speed (curriculum_state, all training
+    envs, checked every rollout) by at least `min_gain` for `patience` steps. juan_v7_48 reached its top
+    strength (0.63) 26M steps in and then trained 20M more steps without a new high."""
+
+    def __init__(self, patience, min_gain=0.01):
+        super().__init__()
+        self.patience, self.min_gain = patience, min_gain
+        self.best, self.best_at, self.stop = None, 0, False
+
+    def _on_rollout_end(self):
+        states = self.training_env.env_method("curriculum_state")
+        level = float(np.mean([st["difficulty"] for st in states]) + np.mean([st["speed_max"] for st in states]))
+        if self.best is None or level >= self.best + self.min_gain:
+            self.best, self.best_at = level, self.num_timesteps
+        self.logger.record("1_overview/stall_steps", self.num_timesteps - self.best_at)
+        if self.num_timesteps - self.best_at >= self.patience:
+            print(f"StallStop: no curriculum gain of {self.min_gain} in {self.patience:,} steps "
+                  f"(best {self.best:.3f} at {self.best_at:,}); stopping", flush=True)
+            self.stop = True
+
+    def _on_step(self):
+        return not self.stop

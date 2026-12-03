@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-17",
+  "note": "Weighed on the new hardware (the new CAD, nothing moved). Grams. 'body': where the part sits in the model: torso, left_leg / right_leg (hip + thigh + shin, both leg servos and the ankle servo included; split by the CAD's proportions until weighed apart), left_foot / right_foot (foot + ankle part + TPU sole). 'checks': whole groups weighed together; each check's difference from the sum of its parts is spread equally over those parts, in order (screws, horns, cables).",
+  "parts": {
+    "torso without batteries and door": {"g": 245.4, "body": "torso"},
+    "motor battery (3S 2200 mAh)": {"g": 150.7, "body": "torso"},
+    "Pi battery (3S 650 mAh)": {"g": 53.8, "body": "torso"},
+    "battery door": {"g": 12.5, "body": "torso"},
+    "head": {"g": 55.5, "body": "torso"},
+    "top shelf: Pi, IMU, camera, cables": {"g": 121.4, "body": "torso"},
+    "bottom shelf: debug board and holder, buck converter, cables": {"g": 95.9, "body": "torso"},
+    "left leg: hip, thigh, shin": {"g": 417.2, "body": "left_leg"},
+    "right leg: hip, thigh, shin": {"g": 412.0, "body": "right_leg"},
+    "left foot: ankle part + TPU sole": {"g": 60.7, "body": "left_foot"},
+    "right foot: ankle part + TPU sole": {"g": 60.8, "body": "right_foot"}
+  },
+  "also_weighed": {"left foot without sole": 38.5, "right foot without sole": 38.5, "left TPU sole": 20.7, "right TPU sole": 20.7},
+  "checks": [
+    {"g": 1294.3, "parts": ["torso without batteries and door", "motor battery (3S 2200 mAh)", "Pi battery (3S 650 mAh)",
+                            "battery door", "left leg: hip, thigh, shin", "right leg: hip, thigh, shin"]},
+    {"g": 1694.2, "parts": "all"}
+  ]
+}

@@ -1,8 +1,10 @@
 """Restore corrupt loose Git objects on the Pi from this computer's verified copies.
 
-    python3 scripts/repair_pi_git.py <full object ID>
-    python3 scripts/repair_pi_git.py <object ID> <another object ID> ...
-    PI=iva585@192.168.1.42 python3 scripts/repair_pi_git.py <full object ID>
+    PI=<user>@<your-pi>.local python3 scripts/repair_pi_git.py <full object ID>
+    PI=<user>@<your-pi>.local python3 scripts/repair_pi_git.py <object ID> <another object ID> ...
+    PI=<user>@<ip address> python3 scripts/repair_pi_git.py <full object ID>
+
+PI is the ssh login of your own Raspberry Pi; there is no default.
 
 Only Git's object database is changed. The old object is backed up inside .git;
 calibration, policies, logs, local edits, branches and the index are left alone.
@@ -121,7 +123,9 @@ def main():
     oids = list(dict.fromkeys(oid.lower() for oid in args.object_id))
     if any(not re.fullmatch(r"[0-9a-f]{40}", oid) for oid in oids):
         parser.error("provide a full 40-character hexadecimal object ID")
-    pi = os.environ.get("PI", "iva585@juanpi.local")
+    pi = os.environ.get("PI")
+    if not pi:
+        raise SystemExit("set PI to your own Raspberry Pi: PI=<user>@<your-pi>.local python3 scripts/repair_pi_git.py <object ID>")
     repo = os.environ.get("DIR", "juan_learns_to_walk")
     local = Path(__file__).resolve().parent.parent
     # Read and verify every local copy before opening SSH.

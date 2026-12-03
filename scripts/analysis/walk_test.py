@@ -1,7 +1,8 @@
 """Walking the way the real robot does it: standing still at home, the policy taking over (start_policy),
 1 s standing, then a straight command for 8 s. On randomized robots with the measured servos, without and
 with 0.3 m/s shoves. Every policy is tested on the same robots: the randomization of --physics-from (default
-juan_v7_13_straight), not the run's own (a run trained on harder robots would otherwise also be tested on them).
+juan_v7_13_straight: runs/v7/, else its copy in checkpoints/), not the run's own (a run trained on harder robots
+would otherwise also be tested on them).
 
 Tests that start from the training start state (a perturbed crouch, already moving) count falls the real
 robot never sees: juan_v7_13 lost 58 of its 77 failures in their first 1.5 s. This one counts only what
@@ -33,11 +34,11 @@ from pathlib import Path
 
 import numpy as np
 
-from biped_rl.runs import load_policy
+from biped_rl.runs import load_policy, physics_run
 from biped_rl.tasks.locomotion import BipedEnv, EnvConfig
 
 SPEEDS = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6)
-PHYSICS_FROM = "runs/v7/juan_v7_13_straight"
+PHYSICS_FROM = physics_run()   # runs/v7/juan_v7_13_straight, else checkpoints/juan_v7_13_straight
 STAND_S, WALK_S = 1.0, 8.0
 MOVES = {"back 0.10": (-0.10, 0, 0), "back 0.15": (-0.15, 0, 0), "left 0.10": (0, 0.10, 0), "right 0.10": (0, -0.10, 0),
          "turn L 0.5": (0, 0, 0.5), "turn R 0.5": (0, 0, -0.5), "fwd 0.2 + L 0.4": (0.2, 0, 0.4),

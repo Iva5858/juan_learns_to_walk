@@ -121,7 +121,8 @@ def test_deploy_stops_before_cleanup_on_corruption(repos, tmp_path):
     # The deploy script currently expects a shell-safe DIR.
     alias = tmp_path / "pi"
     alias.symlink_to(target, target_is_directory=True)
-    env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", DIR=str(alias), BRANCH="dev", HOME=str(tmp_path))
+    env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", DIR=str(alias), BRANCH="dev", HOME=str(tmp_path),
+               PI="test@example.invalid")
     script = repair.Path(repair.__file__).with_name("deploy_pi.sh")
     result = subprocess.run(["bash", str(script)], env=env, capture_output=True, text=True)
     assert result.returncode != 0
@@ -130,3 +131,11 @@ def test_deploy_stops_before_cleanup_on_corruption(repos, tmp_path):
     assert cal.read_text() == '{"zero": 99}\n'
     assert policy.read_bytes() == b"only copy"
     assert not (tmp_path / "juan_calibration").exists()
+
+
+def test_repair_stops_without_pi(monkeypatch):
+    monkeypatch.delenv("PI", raising=False)
+    monkeypatch.setattr(sys, "argv", ["repair_pi_git.py", "0" * 40])
+    monkeypatch.setattr(repair.subprocess, "run", lambda *a, **k: pytest.fail("ssh must not run without PI"))
+    with pytest.raises(SystemExit, match="set PI to your own Raspberry Pi"):
+        repair.main()

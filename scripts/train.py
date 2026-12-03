@@ -31,6 +31,7 @@ from biped_rl.training.callbacks import (
     SaveVecNormalize,
     SpeedProbe,
     SpeedRamp,
+    StallStop,
     TrainingDashboard,
     VideoRecorder,
 )
@@ -76,10 +77,13 @@ def main():
     p.add_argument("--stage", choices=STAGES, help="training stage (see apply_stage); with --resume for "
                    "all but the first")
     p.add_argument("--video-every", type=int, default=1_000_000, help="steps between walking clips; 0 disables rendering")
+    p.add_argument("--stop-after-stall", type=int, default=0,
+                   help="end training when the curricula (physics strength + top speed) set no new high for this many steps; 0 = off")
     p.add_argument("--eval-every", type=int, default=1_000_000, help="steps between automatic training evaluations")
     p.add_argument("--eval-episodes", type=int, default=10, help="episodes per automatic training evaluation")
-    p.add_argument("--video", choices=("walk", "stand"), default="walk",
-                   help="what the clips show: walking, or stopping and being shoved while standing")
+    p.add_argument("--video", choices=("walk", "stand", "session"), default="walk",
+                   help="what the clips show: walking, stopping and being shoved while standing, or a session driven "
+                        "like the dashboard on the nominal robot and two randomized ones (what to expect on the robot)")
     p.add_argument("--tb-video", action="store_true", help="also put the clips in TensorBoard (~100 MB per run)")
     p.add_argument("--video-shove", type=float, default=0.4, help="with --video stand: shove strength [m/s]")
     p.add_argument("--speed-ramp", help="START,END: raise the top speed command linearly over the run (m/s), "
@@ -210,6 +214,8 @@ def main():
     if args.speed_ramp:
         start, end = (float(v) for v in args.speed_ramp.split(","))
         callbacks.append(SpeedRamp(start, end, args.timesteps))
+    if args.stop_after_stall:
+        callbacks.append(StallStop(args.stop_after_stall))
     if args.speed_probe_every:
         callbacks.append(SpeedProbe(cfg, run_dir / "speed_probe.csv", args.speed_probe_every))
     try:

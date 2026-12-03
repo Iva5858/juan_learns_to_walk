@@ -4,6 +4,8 @@
 __pycache__/
 *.pyc
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
 
 # Secrets (Onshape API keys) - never commit
 .env
@@ -17,9 +19,17 @@ videos/
 # Robot run logs (copy the ones you want to compare with the simulator)
 robot/logs/
 
+# Camera calibration, written on the robot by robot/calibrate_camera.py
+robot/camera_calibration.json
+
 # Local notes, kept out of the repository
+notes/
 reports/
 research_notes/
+
+# Editors and local tool settings
+.vscode/
+.claude/
 
 # macOS
 .DS_Store
@@ -28,3 +38,7 @@ research_notes/
 robot/models/
 
 new_parts
+
+# This machine's own notes for agents (real ssh target, local paths)
+AGENTS.local.md
+CLAUDE.local.md

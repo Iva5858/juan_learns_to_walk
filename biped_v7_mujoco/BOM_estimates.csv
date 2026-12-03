@@ -1,0 +1,55 @@
+Part,Qty,Est. each (g),Measured each (g),Total used (g),Sim body,Material,Weight source / print settings,In the sim as,Est. total (g)
+pelvis v5 (eyelets),1,264.76,,264.76,torso,PLA,"sliced, PLA, 4 walls, 20 % gyroid",shape + collision,264.76
+lattice head v2,1,59.2,,59.2,torso,PLA,"sliced, PLA, 4 walls, 20 % gyroid",shape + collision,59.2
+head tray v4,1,50.56,,50.56,torso,PLA,"sliced, PLA, 4 walls, 20 % gyroid",shape + collision,50.56
+head shelf v4,1,43.54,,43.54,torso,PLA,"sliced, PLA, 4 walls, 20 % gyroid","shape only (inside the head, no collision)",43.54
+slide door,1,12.67,,12.67,torso,PLA,"sliced, PLA, 4 walls, 20 % gyroid",shape + collision,12.67
+debug-board holder,1,9.13,,9.13,torso,PLA,"sliced, PLA, 4 walls, 20 % gyroid","shape only (inside the head, no collision)",9.13
+1b_hip_outboard v10,2,31.59,,63.18,hip,PLA,"sliced, PLA, 4 walls, 25 % infill",shape + collision,63.18
+1a_hip_inboard v10,2,24.6,,49.2,hip,PLA,"sliced, PLA, 4 walls, 25 % infill",shape + collision,49.2
+2b_thigh_outboard v10,2,28.64,,57.28,thigh,PLA,"sliced, PLA, 4 walls, 25 % infill",shape + collision,57.28
+2a_thigh_inboard v10,2,23.88,,47.76,thigh,PLA,"sliced, PLA, 4 walls, 25 % infill",shape + collision,47.76
+3b_shin_outboard v10,2,28.38,,56.76,shin,PLA,"sliced, PLA, 4 walls, 25 % infill",shape + collision,56.76
+3a_shin_inboard v10,2,23.48,,46.96,shin,PLA,"sliced, PLA, 4 walls, 25 % infill",shape + collision,46.96
+foot,2,41.74,,83.48,foot,PLA,"sliced, PLA, 4 walls, 25 % infill",shape + collision,83.48
+rolled sole v4,2,23.18,,46.36,foot,TPU 95A,"sliced, TPU 95A, 3 walls, 20 % infill",shape + collision,46.36
+HTD-35H servo,4,64.0,,256.0,hip,servo (bought),datasheet 64 g,shape + collision,256.0
+HTD-35H servo,2,64.0,,128.0,thigh,servo (bought),datasheet 64 g,shape + collision,128.0
+HTD-35H servo,2,64.0,,128.0,shin,servo (bought),datasheet 64 g,shape + collision,128.0
+LiPo 3S 2200 mAh (servos),1,168.5,,168.5,torso,LiPo pack,"listing, 176 g, less its leads and XT60 male modelled separately",mass only (at its real place),168.5
+LiPo 3S 650 mAh (Pi),1,55.69,,55.69,torso,LiPo pack,"listing, 59 g, less its leads and XT30 male modelled separately",mass only (at its real place),55.69
+Raspberry Pi 4 Model B,1,47.0,,47.0,torso,PCB,"Pi 4 with a micro SD card, about 46 g + 1 g",mass only (at its real place),47.0
+LM2596 regulator,1,11.0,,11.0,torso,PCB,typical LM2596 module,mass only (at its real place),11.0
+BusLinker V2.2 debug board,1,8.0,,8.0,torso,PCB,8 g (estimate),mass only (at its real place),8.0
+"speaker 20 x 30 mm, 8 ohm",1,4.0,,4.0,torso,speaker,"estimate, 3-5 g for this size: weigh yours",mass only (at its real place),4.0
+Pi Camera V2.1,1,3.0,,3.0,torso,PCB,"typical, board and lens",mass only (at its real place),3.0
+Adafruit LSM9DS1 IMU (3387),1,2.9,,2.9,torso,PCB,Adafruit listing 2.5 g + about 0.4 g of header pins,mass only (at its real place),2.9
+MAX98357A I2S amplifier,1,1.5,,1.5,torso,speaker,"estimate, about 1.5 g without the header and screw terminal",mass only (at its real place),1.5
+INMP441 I2S microphone,1,1.0,,1.0,torso,PCB,"estimate, about 1 g",mass only (at its real place),1.0
+HTD-35H horn,4,1.95,,7.8,torso,servo accessory,Hiwonder model volume (724 mm3) x aluminium 2.70 g/cm3,mass only (at its real place),7.8
+M2 x 8 socket-head screw,22,0.27,,5.94,torso,steel,"steel, McMaster 91292A832 typical",mass only (at its real place),5.94
+M2 heat-set insert,25,0.12,,3.0,torso,brass,"brass, McMaster 94180A307 typical",mass only (at its real place),3.0
+M2 x 5 horn screw (servo bag),16,0.15,,2.4,torso,steel,"steel, typical",mass only (at its real place),2.4
+M2 x 12 socket-head screw,3,0.35,,1.05,torso,steel,"steel, typical",mass only (at its real place),1.05
+M2 x 8 socket-head screw,10,0.27,,2.7,hip,steel,"steel, McMaster 91292A832 typical",mass only (at its real place),2.7
+M2 heat-set insert,10,0.12,,1.2,hip,brass,"brass, McMaster 94180A307 typical",mass only (at its real place),1.2
+HTD-35H horn,4,1.95,,7.8,thigh,servo accessory,Hiwonder model volume (724 mm3) x aluminium 2.70 g/cm3,mass only (at its real place),7.8
+M2 x 8 socket-head screw,10,0.27,,2.7,thigh,steel,"steel, McMaster 91292A832 typical",mass only (at its real place),2.7
+M2 x 5 horn screw (servo bag),16,0.15,,2.4,thigh,steel,"steel, typical",mass only (at its real place),2.4
+M2 heat-set insert,10,0.12,,1.2,thigh,brass,"brass, McMaster 94180A307 typical",mass only (at its real place),1.2
+HTD-35H horn,4,1.95,,7.8,shin,servo accessory,Hiwonder model volume (724 mm3) x aluminium 2.70 g/cm3,mass only (at its real place),7.8
+M2 x 8 socket-head screw,10,0.27,,2.7,shin,steel,"steel, McMaster 91292A832 typical",mass only (at its real place),2.7
+M2 x 5 horn screw (servo bag),16,0.15,,2.4,shin,steel,"steel, typical",mass only (at its real place),2.4
+M2 heat-set insert,10,0.12,,1.2,shin,brass,"brass, McMaster 94180A307 typical",mass only (at its real place),1.2
+HTD-35H horn,4,1.95,,7.8,foot,servo accessory,Hiwonder model volume (724 mm3) x aluminium 2.70 g/cm3,mass only (at its real place),7.8
+M2 x 5 horn screw (servo bag),16,0.15,,2.4,foot,steel,"steel, typical",mass only (at its real place),2.4
+M2 x 8 socket-head screw,8,0.27,,2.16,foot,steel,"steel, McMaster 91292A832 typical",mass only (at its real place),2.16
+M2 heat-set insert,8,0.12,,0.96,foot,brass,"brass, McMaster 94180A307 typical",mass only (at its real place),0.96
+"battery leads, XT60/XT30 + balance plugs, pigtails",1,20.06,,20.06,torso,copper / PVC,estimate from CAD length,mass only (at its real place),20.06
+USB / USB-C cables and plugs,1,14.02,,14.02,torso,copper / PVC,estimate from CAD length,mass only (at its real place),14.02
+"IMU + mic jumper wires, camera ribbon",1,4.31,,4.31,torso,copper / PVC,estimate from CAD length,mass only (at its real place),4.31
+Dupont housings on the mic pins,20,0.15,,3.0,torso,nylon/brass,typical connector mass,mass only (at its real place),3.0
+servo lead A + PH2.0 plugs (torso part),1,2.54,,2.54,torso,copper / PVC,estimate from CAD length,mass only (at its real place),2.54
+servo leads + PH2.0 plugs + heat-shrink,2,2.01,,4.02,hip,copper / PVC,estimate from CAD length,mass only (at its real place),4.02
+servo leads + PH2.0 plugs + heat-shrink,2,2.26,,4.53,thigh,copper / PVC,estimate from CAD length,mass only (at its real place),4.53
+servo leads + PH2.0 plugs + heat-shrink,2,1.06,,2.12,shin,copper / PVC,estimate from CAD length,mass only (at its real place),2.12

@@ -10,6 +10,7 @@ def fell(env, s):
 def broke(env, s):
     """A hardware limit was crossed (the real robot could break): a landing above break_impact x
     body weight, or a joint forced past break_joint_speed x servo speed while the servo pushes back
-    with more than break_requires_load x stall torque."""
+    with more than break_requires_load x stall torque. The landing check waits break_impact_after_s into the episode."""
     w = env.cfg.rewards
-    return bool(s.peak_force.max() / env.robot.weight > w.break_impact or s.loaded_overspeed)
+    landed_hard = env.episode.t >= w.break_impact_after_s and s.peak_force.max() / env.robot.weight > w.break_impact
+    return bool(landed_hard or s.loaded_overspeed)

@@ -122,6 +122,13 @@ class RewardWeights:
                                             # stiff-legged, clearing the floor by tilting its pelvis)
     fall_refund_s: float = 0.0              # s: a fall or hardware stop takes back the net_speed paid over this
                                             # long before it (a dive forward earns ~0, not +75); 0 = off
+    # Reference gait (mdp/reference.py, a walk engine; BD-X / Open Duck Mini): reward for the joints being near its
+    # angles, exp(-sum of squared errors / ref_joints_sigma2) [rad^2], 0..ref_joints per step; not x tracking, so
+    # stepping pays before the speed is right (from scratch, standing still was the optimum: v8-v10). 0 = off
+    ref_joints: float = 0.0
+    ref_joints_sigma2: float = 0.25
+    reference_foot_x: float = 0.0           # m: the reference's feet ahead of their home place (- = behind)
+    reference_sway: float = 0.0             # m: the reference's sideways body shift over the stance foot
     # --- survival ---
     alive: float = 0.2                      # small: survival alone must not be worth standing still for
     termination: float = -10.0              # once, on a fall or a hardware limit
@@ -173,6 +180,9 @@ class RewardWeights:
     recover_tilt_deg: float = 8.0           # torso tilt counted as recovering (gait penalties paused); juan_v7_15d: 20
     # --- hardware limits: crossing one ends the episode like a fall (the robot "broke") ---
     break_impact: float = 3.0               # landing above this x body weight
+    break_impact_after_s: float = 0.0       # the landing check starts this long into an episode: a start with one
+                                            # foot a few mm up lands it hard on the stiff-contact model (v7: 73 of 200
+                                            # starts ended in 0.1 s); 0 = from the start
     break_joint_speed: float = 1.3          # joint forced above this x no-load speed...
     break_requires_load: float = 0.5        # ...while the servo pushes back with more than this x stall
                                             # torque (a limb coasting with the servo barely engaged does
@@ -207,6 +217,17 @@ class RandomizationConfig:
     armature_scale: tuple = (0.5, 1.5)
     frictionloss_scale: tuple = (0.5, 2.0)
     backlash: tuple = (0.0, 0.017)          # rad (0-1 deg) of gear slack per joint: no restoring torque inside it
+    # With a joint-play model (scripts/model/add_joint_play.py: a passive hinge with the measured free gap after each
+    # servo), each gap x a draw from this range per episode; () = the model's own gaps. Set backlash to (0, 0) then:
+    # the play joints replace it.
+    joint_play_scale: tuple = ()
+    # Draw a randomized robot up to this many times until it holds the home pose with the servos locked, within 15 deg
+    # of upright after 1.5 s
+    # (BipedEnv.can_stand); 0 = off. With joint play, ~30% of full-strength draws cannot stand at all: training on them
+    # teaches nothing and holds the physics curriculum back.
+    reject_unstandable: int = 0
+    stand_check_s: float = 1.5              # s the standing check holds home (1.5: some robots that pass it fall within 15 s,
+                                            # the same for every policy, Dec 3 tests); 5 for new runs
     joint_resolution: float = 0.0042        # rad: the HTD-35H reports 0-1000 counts over 240 deg
     joint_offset: float = 0.03              # rad: per-servo zero calibration error (+-1.7 deg)
     # --- delays. A new target applies `latency` into a control step, then `action_delay_steps` whole
@@ -274,6 +295,9 @@ class RandomizationConfig:
     difficulty_step: float = 0.05
     difficulty_window: int = 20
     difficulty_success: float = 0.8
+    difficulty_ignores_breaks: bool = False # hardware-limit stops don't count as failures for the physics curriculum
+                                            # (they are still punished and end the episode): in juan_v7_48 they were half
+                                            # the failures and held the strength at 0.55-0.63; False = they count
 
 
 # Settings that saved run configs may still carry, dropped when loading: at the value given (the one today's

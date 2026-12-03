@@ -4,7 +4,7 @@ testing, a USB microphone on the robot.
 
     python -m robot.voice_commands            # listen and print what it understood (Ctrl+C stops)
     python -m robot.voice_commands --wake     # only react to phrases starting with "Juan"
-    python -m robot.voice_commands --wake --robot juanpi.local   # this computer's microphone steers the
+    python -m robot.voice_commands --wake --robot <your-pi>.local   # this computer's microphone steers the
                                               # robot: each phrase goes to its dashboard (port 8000)
 
 Setup: pip install "vosk==0.3.44" sounddevice (the project's "voice" extra), and the small English

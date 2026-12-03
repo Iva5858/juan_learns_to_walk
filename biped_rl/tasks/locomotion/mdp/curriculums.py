@@ -18,7 +18,8 @@ def state(env):
 def set_state(env, state):
     cur = env.curriculum
     # never below this run's speed_range: a fine-tune that raises it would otherwise keep the old top
-    cur.speed_max = max(float(state["speed_max"]), env.cfg.command.speed_range[1])
+    c = env.cfg.command   # within this run's range: a resumed run may have a lower speed_limit
+    cur.speed_max = min(max(float(state["speed_max"]), c.speed_range[1]), max(c.speed_limit, c.speed_range[1]))
     cur.push_level = np.array(state["push_level"], dtype=float)
     # otherwise the robot stays at full difficulty; and a run without the curriculum saved 1.0 (its fixed
     # level), which would start the physics stage at full strength (juan_v8j): None keeps difficulty_start
@@ -42,6 +43,12 @@ def update_speed(env, fell):
         cur.speed_max = max(c.speed_range[1], cur.speed_max - c.curriculum_step)
     elif ep.speed_err_sum / ep.steps < 0.25 * top and episode_was_safe(env):
         cur.speed_max = min(c.speed_limit, cur.speed_max + c.curriculum_step)
+
+
+def counts_as_up(env, fell, broke):
+    """For the physics curriculum: the episode ended without a fall (and, unless difficulty_ignores_breaks, without a
+    hardware-limit stop)."""
+    return not (fell if env.cfg.randomization.difficulty_ignores_breaks else fell or broke)
 
 
 def score_episode(env, stayed_up):

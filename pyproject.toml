@@ -43,7 +43,7 @@ dev = [{ include-group = "test" }, { include-group = "lint" }, "pre-commit"]
 include = ["biped_rl*", "robot*"]
 
 [tool.setuptools.package-data]
-robot = ["dashboard.html", "policies/*", "sounds/*"]
+robot = ["dashboard.html", "policies/*", "policies/getup/*", "sounds/*", "web/*", "web/model/*", "web/vendor/*"]
 
 [tool.pytest.ini_options]
 minversion = "8"
@@ -57,7 +57,7 @@ xfail_strict = true
 [tool.ruff]
 line-length = 150
 target-version = "py311"
-extend-exclude = ["juan"]
+extend-exclude = ["juan", "biped_v7_mujoco"]   # CAD exports and their build scripts
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "B", "I", "UP"]

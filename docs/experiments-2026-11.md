@@ -29,4 +29,4 @@ with it; the patch is `out/removed_2026-11-05/parked_reward_terms.patch`.
   biped_rl/training/guards.py).
 - `scripts/rescale_actions.py`: callable, refuses an existing destination, optional `--min-std-rad`.
 - Pi safety: `scripts/deploy_pi.sh` checks the Pi's Git database before touching calibration or policies;
-  `scripts/repair_pi_git.py` restores corrupt objects. The SD-card recovery is in [pi-recovery.md](pi-recovery.md).
+  `scripts/repair_pi_git.py` restores corrupt objects.

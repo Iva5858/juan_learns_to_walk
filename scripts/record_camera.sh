@@ -3,12 +3,14 @@
 # side-by-side video of the two (raw left). The dashboard must be running with the camera calibration
 # (JUAN_CAMERA_CALIBRATION=..., docs/camera-stabilization.md). Videos: out/camera/<name>_*.mp4.
 #
-#   ./scripts/record_camera.sh                    # named by the time
-#   ./scripts/record_camera.sh walk_v7_24         # named
-#   HOST=192.168.1.42 ./scripts/record_camera.sh  # if juanpi.local doesn't resolve
+# HOST is the name or address of YOUR Raspberry Pi. There is no default: without HOST the script stops.
+#
+#   HOST=<your-pi>.local ./scripts/record_camera.sh              # named by the time
+#   HOST=<your-pi>.local ./scripts/record_camera.sh walk_v7_24   # named
+#   HOST=<ip address> ./scripts/record_camera.sh                 # if <your-pi>.local doesn't resolve
 set -euo pipefail
 cd "$(dirname "$0")/.."
-HOST=${HOST:-juanpi.local}
+HOST=${HOST:?set HOST to your own Raspberry Pi, e.g. HOST=<your-pi>.local ./scripts/record_camera.sh}
 NAME=${1:-$(date +%Y%m%d_%H%M%S)}
 FF=$(python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
 OUT=out/camera/$NAME

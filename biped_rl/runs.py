@@ -59,3 +59,13 @@ def start_record(run_dir, args):
     write_record(run_dir, name=args.run_name, parent=args.resume, stage=args.stage, timesteps=args.timesteps,
                  command=" ".join(["python"] + sys.argv), commit=_commit(),
                  started=datetime.now().isoformat(timespec="seconds"), finished=None)
+
+
+def physics_run(run="runs/v7/juan_v7_13_straight"):
+    """The run whose randomization makes the analysis scripts' test robots: `run` if it is on disk, else its
+    copy in checkpoints/ (in git: a fresh clone has no runs/), else `run` (so the error names it). Paths are
+    relative to the project folder, where the scripts run."""
+    if (Path(run) / "config.json").exists():
+        return run
+    copy = f"checkpoints/{Path(run).name}"
+    return copy if (Path(copy) / "config.json").exists() else run
