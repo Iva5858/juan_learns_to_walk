@@ -37,15 +37,17 @@ CAMERA_HEIGHT_M = 0.41      # the Pi camera above the floor, standing at home (r
 HFOV_DEG = 62.2             # Raspberry Pi Camera v2, full sensor (640x480 is binned from it)
 FEET_CUT = 0.97             # a box reaching this far down the picture: feet not in view (near)
 
-FOLLOW_M = 1.3              # walk to this far from the person
-NEAR_M = 0.9                # closer: stop walking, only turn to face them
-VX_MAX = 0.2                # m/s (on hardware the walkers do ~0.2 m/s)
+FOLLOW_M = 1.0              # walk to this far from the person
+NEAR_M = 0.85               # closer: stop walking, only turn to face them
+VX_MAX = 0.35               # m/s (v7_48 walked at 0.4 on the robot, Dec 3; 0.2 was too slow to keep up)
+VX_MIN = 0.12               # m/s: walking at all, at least this (below it the walkers step in place)
 WZ_MAX = 0.5                # rad/s (the moves test turns at 0.5)
-K_FWD = 0.4                 # m/s per m too far
+K_FWD = 0.8                 # m/s per m too far
 K_TURN = 1.5                # rad/s per rad off centre
 DEADBAND_RAD = math.radians(4)
-TURN_FIRST_RAD = math.radians(25)   # off to the side by this much: no forward speed, turn first
-ACCEL, DECEL = 0.15, 0.25   # m/s per s: speed changes no faster than this
+TURN_FIRST_RAD = math.radians(40)   # off to the side by this much: no forward speed, turn first
+ACCEL, DECEL = 0.3, 0.25    # m/s per s: speed changes no faster than this (slowing stays gentle: stopping dead
+                            # from speed is when the robot falls)
 SMOOTH = 0.5                # low-pass on the direction and distance (share of the new reading)
 LOST_S = 1.0                # no sighting this long: stand still
 SEARCH_S = 6.0              # then turn toward the last sighting for at most this long
@@ -79,10 +81,12 @@ class FollowController:
     def step(self, sighting, dt):
         if sighting is not None:
             b, d = sighting
-            d = NEAR_M if d is None else d
             fresh = self.unseen_s > LOST_S or self.bearing is None
+            if d is None:   # feet out of the picture (closer than ~0.9-1.2 m, more when leaning back): count down
+                # the last distance by the robot's own forward travel, so it still walks in to FOLLOW_M
+                d = NEAR_M if fresh or self.distance is None else max(NEAR_M, self.distance - self.vx * dt)
             self.bearing = b if fresh else self.bearing + SMOOTH * (b - self.bearing)
-            self.distance = d if fresh else self.distance + SMOOTH * (d - self.distance)
+            self.distance = d if fresh or sighting[1] is None else self.distance + SMOOTH * (d - self.distance)
             self.unseen_s = 0.0
         else:
             self.unseen_s += dt
@@ -92,8 +96,8 @@ class FollowController:
             if abs(b) > DEADBAND_RAD:
                 wz = float(np.clip(K_TURN * (b - math.copysign(DEADBAND_RAD, b)), -self.wz_max, self.wz_max))
             side = max(0.0, 1.0 - abs(b) / TURN_FIRST_RAD)          # 1 straight ahead, 0 well off to the side
-            if self.distance > NEAR_M:
-                vx = float(np.clip(K_FWD * (self.distance - self.follow_m), 0.0, self.vx_max)) * side
+            if self.distance > NEAR_M and self.distance > self.follow_m + 0.03:   # (smoothed: it only nears follow_m)
+                vx = float(np.clip(K_FWD * (self.distance - self.follow_m), VX_MIN, self.vx_max)) * side
             self.state = "following" if vx > 0 else "facing"
         elif self.bearing is not None and self.unseen_s <= LOST_S + SEARCH_S:
             wz = math.copysign(SEARCH_WZ, self.bearing)

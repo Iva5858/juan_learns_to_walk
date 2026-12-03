@@ -40,12 +40,20 @@ def run(ctrl, sighting, seconds, dt=0.25):
 
 def test_follow_turns_toward_and_walks_to_the_person():
     c = FollowController()
-    vx, wz = run(c, (math.radians(-30), 3.0), 2.0)               # far, well off to the right: turn first
+    vx, wz = run(c, (math.radians(-45), 3.0), 2.0)               # far, well off to the right: turn first
     assert vx == 0.0 and wz < 0
     vx, wz = run(c, (0.0, 3.0), 4.0)                             # far, ahead: walk, no faster than VX_MAX
     assert vx == pytest.approx(follow.VX_MAX, abs=1e-3) and wz == 0.0
     vx, _ = run(c, (0.0, follow.FOLLOW_M), 4.0)                  # there: eases down to standing
     assert vx == pytest.approx(0.0, abs=1e-3)
+    vx, _ = run(c, (0.0, follow.FOLLOW_M + 0.1), 4.0)            # just short of it: still a real step, not a shuffle
+    assert vx == pytest.approx(follow.VX_MIN, abs=1e-3)
+    c2 = FollowController()
+    run(c2, (0.0, 1.3), 4.0)                                     # walking in at 1.3 m...
+    vx, _ = run(c2, (0.0, None), 1.0)                            # ...feet leave the picture: keeps going, counting down
+    assert vx > 0.0 and c2.distance < 1.3
+    vx, _ = run(c2, (0.0, None), 6.0)                            # ...and stops at FOLLOW_M
+    assert vx == pytest.approx(0.0, abs=1e-3) and c2.distance == pytest.approx(follow.FOLLOW_M, abs=0.05)
     vx, _ = run(c, (0.0, None), 4.0)                             # near (feet out of view): stands, still faces
     assert vx == 0.0 and c.state == "facing"
 
