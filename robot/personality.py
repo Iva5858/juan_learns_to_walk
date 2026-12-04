@@ -342,6 +342,22 @@ class Personality:
             self.spinning = False
             w.steer_owner = None
 
+    def detections(self):
+        """What the camera's detectors see now, for the page's camera view (10 times a second, so small): the people
+        (while following) and faces (while greeting or reading expressions) as boxes, fractions of the frame; the
+        follower's target; the expression. None while no detector runs."""
+        follower = self.follower if self.follower and self.follower.running else None
+        if follower is None and self.faces is None:
+            return None
+        out = {"people": None, "faces": None, "target": None, "expression": self.mood.shown if self.mood and self.reading else None}
+        if follower is not None:
+            out["people"] = follower.boxes()
+            f = follower.state()
+            out["target"] = {k: f[k] for k in ("state", "bearing_deg", "distance_m")}
+        if self.faces is not None:
+            out["faces"] = self.faces.boxes()
+        return out
+
     def state(self):
         follower = self.follower if self.follower and self.follower.running else None
         return {"gesture": self.gesture, "playful": self.playful, "voice": self.voice.state(), "mic": self.mic.state(),

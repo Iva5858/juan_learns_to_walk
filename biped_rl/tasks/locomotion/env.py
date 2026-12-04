@@ -136,6 +136,7 @@ class EpisodeState:
     gyro_filtered: np.ndarray = None  # state of the robot-side gyro low-pass (observations.gyro_seen)
     gyro_reading: np.ndarray = None   # the gyro as the robot's controller gets it
     com_hist: deque = None            # centre-of-mass xy over the last net_speed_window_s (net_speed)
+    pos_hist: deque = None            # torso xy over the last tracking_window_s (tracking)
     slip_hist: deque = None           # the feet's sliding distance on the floor per step, same window
     speed_paid: deque = None          # net_speed reward paid over the last fall_refund_s
 
@@ -570,6 +571,7 @@ class BipedEnv(gym.Env):
             last_action=np.zeros(self.nu), last_action2=np.zeros(self.nu), qd_sign=np.zeros(self.nu),
             com_hist=deque([self.com_xy()], maxlen=max(1, round(cfg.rewards.net_speed_window_s / self.dt)) + 1),
             slip_hist=deque(maxlen=max(1, round(cfg.rewards.net_speed_window_s / self.dt))),
+            pos_hist=deque([d.qpos[0:2].copy()], maxlen=max(1, round(cfg.rewards.tracking_window_s / self.dt)) + 1),
             speed_paid=deque(maxlen=max(1, round(cfg.rewards.fall_refund_s / self.dt))))
         self.curriculum.pending_push = None
         reading = observations.read_sensors(self)
@@ -659,6 +661,12 @@ class BipedEnv(gym.Env):
         vel_xy = (d.qpos[0:2] - phys.xy_before) / self.dt
         vx = ch * vel_xy[0] + sh * vel_xy[1]
         vy = -sh * vel_xy[0] + ch * vel_xy[1]
+        # The speed tracking compares with the command: per step, or averaged over tracking_window_s (one stride)
+        trk_vx, trk_vy = vx, vy
+        if cfg.rewards.tracking_window_s:
+            ep.pos_hist.append(d.qpos[0:2].copy())
+            v = (ep.pos_hist[-1] - ep.pos_hist[0]) / (self.dt * max(len(ep.pos_hist) - 1, 1))
+            trk_vx, trk_vy = ch * v[0] + sh * v[1], -sh * v[0] + ch * v[1]
         yaw_err = commands.heading_error(self)
         # Commanded path: the reference moves sideways as commanded and is pulled along the heading
         # to wherever the robot is, so only sideways drift counts.
@@ -712,6 +720,7 @@ class BipedEnv(gym.Env):
         feet_x, feet_y = (R.T @ (d.xpos[robot.foot_bodies[0]] - d.xpos[robot.foot_bodies[1]]))[:2]
         return SimpleNamespace(
             action=action, cmd=(cvx, cvy, cwz), R=R, grav=grav, vx=vx, vy=vy, net_vx=net_vx, slip_v=slip_v, yaw_err=yaw_err, offset=offset,
+            trk_vx=trk_vx, trk_vy=trk_vy,
             target_delta=phys.target_delta,
             ang_world=R @ d.qvel[3:6], qd=qd, qacc=qacc, q=q, touchdowns=touchdowns, reversals=reversals,
             sole_vel=sole_vel, swing=swing, bad_contact=bad_contact, new_td=new_td,

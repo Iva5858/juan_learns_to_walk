@@ -341,8 +341,9 @@ def compute(env, s):
     w = env.cfg.rewards
     # How well the speed command is met, in [0, 1]: a narrow kernel for precision plus a broad one
     # so that creeping forward already beats standing still. Sideways speed counts too.
-    err = s.vx - s.cmd[0]
-    err2 = err ** 2 + (s.vy - s.cmd[1]) ** 2
+    # (speed per step, or averaged over tracking_window_s: env._measure)
+    err = s.trk_vx - s.cmd[0]
+    err2 = err ** 2 + (s.trk_vy - s.cmd[1]) ** 2
     share = w.tracking_broad_share
     s.tracking = ((1 - share) * np.exp(-err2 / w.tracking_sigma2)
                   + share * np.exp(-err2 / w.tracking_broad_sigma2))

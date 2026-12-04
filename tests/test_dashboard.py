@@ -126,7 +126,8 @@ def test_event_stream_pushes_fast_and_full_state(server):
 
 def test_pages_are_served_and_nothing_else(server):
     base, _ = server
-    for path in ("/", "/web/app.js", "/web/drive.js", "/web/style.css", "/classic"):
+    for path in ("/", "/web/app.js", "/web/drive.js", "/web/style.css", "/classic", "/dev", "/web/dev/app.js",
+                 "/web/vendor/preact-htm.module.js"):
         with urllib.request.urlopen(base + path) as r:
             assert r.status == 200 and r.read()
     for path in ("/web/../dashboard.py", "/web/missing.js"):

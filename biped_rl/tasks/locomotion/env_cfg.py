@@ -90,6 +90,12 @@ class RewardWeights:
     tracking_sigma2: float = 0.008
     tracking_broad_sigma2: float = 0.08
     tracking_broad_share: float = 0.15
+    # s: the speed that tracking compares with the command is the torso's average over this window (one stride,
+    # ~gait_period) instead of each 20 ms step. A gait speeds up and slows down within every stride (+-0.15-0.25 m/s
+    # on v7_49), which the narrow kernel punishes: on a 0.1 m/s command (all backward and sideways ones), walking
+    # it exactly earned 0.52 and standing still 0.38, so no policy since v7_20 stepped backward or sideways.
+    # Averaged over 0.8 s: 0.90 vs 0.38. 0 = off (per step, as before)
+    tracking_window_s: float = 0.0
     tracking_lat_yaw: float = 0.5           # sideways speed and turn rate as commanded
     heading: float = 1.0                    # facing the target heading
     gait_contact: float = 1.0               # feet on the ground when the gait clock says stance
@@ -208,6 +214,9 @@ class RandomizationConfig:
     total_mass_scale: tuple = (1.0, 1.15)   # whole robot
     torso_mass_scale: tuple = (1.0, 1.25)   # torso only
     com_offset: float = 0.015               # torso centre-of-mass shift [m]
+    com_bias: tuple = ()                    # fixed torso centre-of-mass shift [m] (x, y, z) in every episode, on top of
+                                            # com_offset and at any difficulty: one robot's own off-centre weight (Juan,
+                                            # Dec 3 2026: stands ~3 deg right, matched by y = -0.02 in sim). () = off
     # --- servos. Torque and speed scale with battery voltage (rated at 11.1 V; a 3S pack goes from
     # 12.6 V full, x1.13, to ~10.5 V near empty, x0.95, and the lower bound leaves room for servo
     # variance and heat): one draw scales both, +-5% per servo on top.

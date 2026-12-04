@@ -101,5 +101,7 @@ the shove test, and writes `runs/logs/<name>_report.txt`.
 - `ssh <user>@<your-pi>.local` (your own Raspberry Pi; nothing in the repo names one). Deploy with
   `PI=<user>@<your-pi>.local ./scripts/deploy_pi.sh` after the owner has pushed (the script stops without `PI`).
   On a phone hotspot the name may not resolve (IPv6-only networks): the dashboard's Status tab shows the Pi's addresses.
+  For an iPhone hotspot, `scripts/pi_hotspot.sh` (run once on the Pi) turns Wi-Fi power saving off and gives the Pi a
+  fixed address there (172.20.10.14 by default), so the dashboard is always `http://172.20.10.14:8000`.
 - On the Pi: `python3 -m robot.dashboard`; logs of every walk in `robot/logs/` (copy back with
   `rsync -az <user>@<your-pi>.local:juan_learns_to_walk/robot/logs/ robot/logs/`, analyze with `scripts/analysis/replay.py`).

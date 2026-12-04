@@ -11,6 +11,7 @@
 #   caffeinate -i ./scripts/finetune.sh v7/juan_v7_25 2>&1 | tee runs/logs/v7/juan_v7_25.log      # ~1.5 h for 30M steps
 #   FROM=runs/v7/juan_v7_24_speed STEPS=60000000 ./scripts/finetune.sh v7/juan_v7_25 --reward heading=3.0
 #   QUICK=1 ./scripts/finetune.sh ...      # step 3 without the standing shove test (~15 min less)
+#   TEST_SEEDS=2 ./scripts/finetune.sh ... # step 3 on fewer robots (a dry run of a chain; default: each test's own)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NAME=${1:?usage: scripts/finetune.sh <generation>/<run name> [train.py options]}
@@ -18,6 +19,7 @@ shift
 FROM=${FROM:-checkpoints/juan_v7_13_straight}
 STEPS=${STEPS:-30000000}
 REPORT=runs/logs/${NAME}_report.txt
+SEEDS=(); [[ -n ${TEST_SEEDS:-} ]] && SEEDS=(--seeds "$TEST_SEEDS")
 mkdir -p "$(dirname "$REPORT")"
 
 echo "=== $(date +%H:%M) 1/3 train runs/$NAME from $FROM ($STEPS steps)"
@@ -41,12 +43,12 @@ done
 
 echo "=== $(date +%H:%M) 3/3 judge against $FROM -> $REPORT"
 {
-    python scripts/analysis/walk_test.py "$FROM" ${exported[@]+"${exported[@]}"} --verdict --json "${REPORT%.txt}.json"
+    python scripts/analysis/walk_test.py "$FROM" ${exported[@]+"${exported[@]}"} --verdict ${SEEDS[@]+"${SEEDS[@]}"} --json "${REPORT%.txt}.json"
     echo
-    python scripts/analysis/walk_test.py "$FROM" ${exported[@]+"${exported[@]}"} --moves --json "${REPORT%.txt}_moves.json"
+    python scripts/analysis/walk_test.py "$FROM" ${exported[@]+"${exported[@]}"} --moves ${SEEDS[@]+"${SEEDS[@]}"} --json "${REPORT%.txt}_moves.json"
     if [[ -z ${QUICK:-} ]]; then
         echo
-        python scripts/analysis/stand_pushes.py "$FROM" ${exported[@]+"${exported[@]}"}
+        python scripts/analysis/stand_pushes.py "$FROM" ${exported[@]+"${exported[@]}"} ${TEST_SEEDS:+--seeds 1}
     fi
 } 2>&1 | tee "$REPORT"
 python scripts/runs_index.py --note "$NAME" "from $(basename "$FROM"): $(grep "^=== $(basename "$NAME") vs" "$REPORT" | sed 's/^=== [^:]*: //')"

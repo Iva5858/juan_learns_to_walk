@@ -7,6 +7,7 @@ Then open                                  http://<pi-name>.local:8000
 Without the robot (any computer):          python3 -m robot.dashboard --fake     (http://localhost:8000)
 Juan in the simulator (the Mac, MuJoCo):   python -m robot.dashboard --sim      (robot/sim.py)
 
+    GET  /dev                   the developer console (robot/web/dev/: one screen, panels; laptop first)
     GET  /api/state             everything, once
     GET  /api/events            the state, pushed (Server-Sent Events): "fast" 10 times a second (joints,
                                 IMU, walking, mode), "full" once a second (also health, settings, lists)
@@ -111,6 +112,8 @@ class Handler(BaseHTTPRequestHandler):
         p = url.path
         if p in ("/", "/classic") or p.startswith("/web/"):
             return self.file(CLASSIC if p == "/classic" else os.path.join(WEB, "index.html" if p == "/" else p[len("/web/"):]))
+        if p in ("/dev", "/dev/"):   # the developer console (robot/web/dev/), being tried out next to the page at /
+            return self.file(os.path.join(WEB, "dev", "index.html"))
         if p in ("/state", "/api/state"):
             robot.walker.heartbeat()  # the page is still there
             return self.json(200, robot.state())

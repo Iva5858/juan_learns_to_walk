@@ -171,12 +171,13 @@ class Follower:
         self.walker, self.frames, self.period = walker, frames, 1.0 / fps
         self.ctrl = FollowController()
         self.people, self.sighting, self.error = [], None, None
+        self.size, self.seen_t = None, 0.0              # the last frame's (width, height), when it was looked at
         self.running = True
         threading.Thread(target=self._loop, daemon=True).start()
 
     def step(self, image, dt):
         people = self.detector.detect(image)
-        self.people = people
+        self.people, self.size, self.seen_t = people, (image.shape[1], image.shape[0]), time.monotonic()
         self.sighting = locate(people[0][:4], (image.shape[1], image.shape[0]), lean_forward=self._lean()) if people else None
         vx, wz = self.ctrl.step(self.sighting, dt)
         w = self.walker
@@ -215,6 +216,13 @@ class Follower:
 
     def stop(self):
         self.running = False
+
+    def boxes(self):
+        """The people in the last frame looked at: [x1, y1, x2, y2, score], fractions of the frame, nearest first."""
+        if not self.size:
+            return []
+        w, h = self.size
+        return [[round(p[0] / w, 4), round(p[1] / h, 4), round(p[2] / w, 4), round(p[3] / h, 4), round(p[4], 2)] for p in self.people]
 
     def state(self):
         c = self.ctrl

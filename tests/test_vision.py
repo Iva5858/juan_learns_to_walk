@@ -114,3 +114,32 @@ def test_the_networks_load_and_find_nothing_in_a_blank_picture():
     face = Face(200, 100, 120, 150, 0.9, [(240, 160), (290, 160), (265, 190), (245, 220), (285, 220)])
     p = emotions.EmotionReader().read(blank, face)
     assert set(p) == set(emotions.LABELS) and sum(p.values()) == pytest.approx(1.0)
+
+
+def test_detections_reach_the_fast_state_as_fractions_of_the_frame(tmp_path):
+    """The camera view's boxes: people (following) and faces (greeting), in the 10 Hz state, as fractions of the frame."""
+    import numpy as np
+
+    from robot import fake
+    from robot.body import Robot
+    from robot.faces import Face, FaceWatcher
+    from robot.follow import Follower
+
+    r = Robot(fake.hardware(str(tmp_path / "cal.json")), str(tmp_path / "cal.json"))
+    try:
+        assert r.state(fast=True)["detections"] is None                     # no detector running
+        people = type("D", (), {"detect": lambda self, img: [(64.0, 48.0, 320.0, 480.0, 0.61)]})()
+        faces = type("D", (), {"detect": lambda self, img: [Face(320, 120, 64, 96, 0.9, None)]})()
+        follower = Follower(r.walker, lambda: iter(()), detector=people)
+        follower.step(np.zeros((480, 640, 3), np.uint8), 0.25)
+        watcher = FaceWatcher(None, lambda face: None, detector=faces)
+        watcher.step(np.zeros((480, 640, 3), np.uint8))
+        follower.running = True                                             # (it turns itself off unless walking)
+        r.personality.follower, r.personality.faces = follower, watcher
+        d = r.state(fast=True)["detections"]
+        assert d["people"] == [[0.1, 0.1, 0.5, 1.0, 0.61]]
+        assert d["faces"] == [[0.5, 0.25, 0.6, 0.45, 0.9]]
+        assert set(d["target"]) == {"state", "bearing_deg", "distance_m"}
+    finally:
+        follower.stop()
+        r.relax()

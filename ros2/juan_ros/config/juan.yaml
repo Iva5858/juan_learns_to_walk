@@ -1,0 +1,21 @@
+# Parameters for launch/juan.launch.py (override any with key:=value on the command line).
+juan_bridge:
+  ros__parameters:
+    dashboard_url: "http://localhost:8000"   # the robot: http://<your-pi>.local:8000
+    rate_hz: 10.0          # joint_states / imu / status publishing
+    cmd_timeout: 0.5       # s without /cmd_vel -> zero command
+    max_vx: 0.4            # m/s forward (the policy clips to its own ranges too)
+    max_back: 0.15         # m/s backward
+    max_vy: 0.15           # m/s sideways
+    max_wz: 0.6            # rad/s turning
+    policy: ""             # walking policy for /juan/start_walking ("" = the dashboard's walk role)
+    frame_id: "base_link"
+
+juan_llm_driver:
+  ros__parameters:
+    api: "ollama"                      # or "openai" (llama.cpp llama-server, LM Studio, vLLM)
+    llm_url: "http://localhost:11434"  # Ollama's default; llama-server: http://localhost:8080
+    model: "qwen2.5:7b"
+    llm_timeout: 60.0
+    dashboard_url: "http://localhost:8000"
+    auto_start: false                  # true: start the walking policy itself for walking steps

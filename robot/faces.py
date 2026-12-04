@@ -69,6 +69,8 @@ class FaceWatcher:
         now = time.monotonic() if now is None else now
         faces = self.detector.detect(image)
         self.faces = faces
+        if hasattr(image, "shape"):
+            self.size = (image.shape[1], image.shape[0])
         self._recent.append(bool(faces))
         present = bool(faces) and sum(self._recent) >= 2  # in this frame, and 2 of the last 3
         if present:
@@ -102,6 +104,15 @@ class FaceWatcher:
     def state(self):
         return {"faces": len(self.faces), "seen_s_ago": time.monotonic() - self.last_seen if self.last_seen else None,
                 "error": self.error}
+
+    def boxes(self):
+        """The faces in the last frame looked at: [x1, y1, x2, y2, score], fractions of the frame, largest first."""
+        size = getattr(self, "size", None)
+        if not size:
+            return []
+        w, h = size
+        return [[round(f.x / w, 4), round(f.y / h, 4), round((f.x + f.w) / w, 4), round((f.y + f.h) / h, 4), round(float(f.score), 2)]
+                for f in self.faces]
 
 
 def jpeg_frames(jpeg_stream):

@@ -107,3 +107,19 @@ def test_stand_check_s_sets_how_long_the_standing_check_holds(monkeypatch):
     monkeypatch.setattr(env, "can_stand", lambda seconds=1.5: asked.append(seconds) or True)
     env.reset(seed=0)
     assert asked == [5.0]
+
+
+def test_com_bias_shifts_the_torso_every_episode_and_is_off_by_default():
+    """RandomizationConfig.com_bias: one robot's off-centre weight, at any difficulty (Juan stands ~3 deg right)."""
+    import numpy as np
+
+    from biped_rl.tasks.locomotion import BipedEnv, EnvConfig
+    assert EnvConfig().randomization.com_bias == ()
+    cfg = EnvConfig()
+    cfg.randomization.com_offset = 0.0
+    cfg.randomization.com_bias = (0.0, -0.02, 0.0)
+    env = BipedEnv(cfg.to_dict())
+    env.curriculum.difficulty = 0.0
+    env.reset(seed=0)
+    root = env.robot.root
+    assert np.allclose(env.model.body_ipos[root] - env.robot.nominal["ipos"][root], (0.0, -0.02, 0.0))

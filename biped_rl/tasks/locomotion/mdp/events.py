@@ -48,6 +48,8 @@ def randomize_physics(env):
     m.body_mass[:] = n["mass"] * scale
     m.body_inertia[:] = n["inertia"] * scale[:, None]
     m.body_ipos[root] = n["ipos"][root] + rng.uniform(-k * c.com_offset, k * c.com_offset, 3)
+    if c.com_bias:
+        m.body_ipos[root] += np.asarray(c.com_bias, dtype=float)
     f0 = n["friction"][:, 0].max()
     env.domain.friction_scale = rng.uniform(*around(c.friction, f0)) / f0
     m.geom_friction[:, 0] = n["friction"][:, 0] * env.domain.friction_scale
