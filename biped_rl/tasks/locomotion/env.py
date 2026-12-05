@@ -104,6 +104,7 @@ class CurriculumState:
     push_tally: np.ndarray = field(default_factory=lambda: np.zeros((8, 2)))  # per direction: stayed up, pushes
     episode_tally: np.ndarray = field(default_factory=lambda: np.zeros(2))    # stayed up, episodes
     pending_push: tuple = None  # (direction, time) of a push whose outcome is not known yet
+    penalty_steps: int = 0      # control steps this environment has run (RewardWeights.penalty_curriculum)
 
 
 @dataclass
@@ -639,6 +640,7 @@ class BipedEnv(gym.Env):
             "push_level_mean": float(self.curriculum.push_level.mean()),
             "push_level_min": float(self.curriculum.push_level.min()),
             "physics_difficulty": self.curriculum.difficulty,
+            "penalty_factor": curriculums.penalty_factor(self),
         })
         return observations.compute(self), reward, terminated, truncated, info
 

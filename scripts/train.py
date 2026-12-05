@@ -27,6 +27,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecChec
 from biped_rl.runs import RUNS, check_name, start_record, write_record
 from biped_rl.tasks.locomotion import BipedEnv, EnvConfig
 from biped_rl.training.callbacks import (
+    AdaptiveLR,
     CurriculumSnapshot,
     SaveVecNormalize,
     SpeedProbe,
@@ -108,6 +109,12 @@ def main():
                    "action units (default -1.0: std 0.37; scale it with --env action_scale to keep it in radians)")
     p.add_argument("--init-std-rad", type=float, help="a new run's starting exploration noise in radians, the same for "
                    "every joint whatever its action range (instead of --log-std-init)")
+    p.add_argument("--ppo", nargs="*", default=[], action="extend", metavar="NAME=VALUE",
+                   help="a new run's PPO settings: ent_coef, batch_size, n_epochs, target_kl, rollout_steps (samples per "
+                        "update, all workers together; default 36864), ...")
+    p.add_argument("--adaptive-lr", type=float, metavar="KL",
+                   help="adjust the learning rate after every update to keep PPO's KL near this (rsl_rl: 0.01; x/1.5 "
+                        "above 2x, x1.5 below 0.5x, within 1e-5..1e-2); starts at --lr or the model's rate")
     p.add_argument("--env", nargs="*", default=[], action="extend", metavar="NAME=VALUE",
                    help="override top-level settings for a new run, e.g. --env action_scale=1.0 (not with --resume: "
                         "a trained policy's action range is changed with scripts/rescale_actions.py)")
@@ -143,6 +150,8 @@ def main():
         raise SystemExit("--init-std-rad is for a new run, instead of --log-std-init")
     if args.log_std_init is not None and args.resume:
         raise SystemExit("--log-std-init is for a new run (a resumed run keeps its noise; see --min-std)")
+    if args.ppo and args.resume:
+        raise SystemExit("--ppo is for a new run (a resumed run keeps its PPO settings; --lr still applies)")
     if args.actor and args.resume:
         raise SystemExit("--actor sets a new network: only for a new run, not with --resume")
     if args.env and args.resume:
@@ -186,7 +195,11 @@ def main():
         load_curriculum(env, Path(args.resume))
     else:
         actor = [int(n) for n in args.actor.split(",")] if args.actor else None
-        model, env = new_model(cfg, env, tensorboard_log=str(run_dir), actor=actor, log_std_init=args.log_std_init)
+        ppo = {k: parse_value(v) for k, v in (item.split("=") for item in args.ppo)}
+        if args.lr:
+            ppo["learning_rate"] = args.lr
+        model, env = new_model(cfg, env, tensorboard_log=str(run_dir), actor=actor, log_std_init=args.log_std_init,
+                               ppo=ppo)
         if args.init_std_rad is not None:
             scale = np.broadcast_to(np.asarray(cfg.action_scale, dtype=np.float64), model.policy.log_std.shape)
             with torch.no_grad():
@@ -198,6 +211,7 @@ def main():
     curriculum = CurriculumSnapshot()
     callbacks = [
         curriculum,
+        *([AdaptiveLR(args.adaptive_lr)] if args.adaptive_lr else []),
         TrainingDashboard(cfg, log_details=args.log_details),
         CheckpointCallback(save_freq=max(2_000_000 // args.n_envs, 1),
                            save_path=str(run_dir / "checkpoints"), save_vecnormalize=True),

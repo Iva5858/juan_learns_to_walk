@@ -60,6 +60,10 @@ def sample(env):
         else:
             vy, wz = rng.uniform(*c.lateral_range), rng.uniform(*c.yaw_rate_range)
         cmd.vec = np.array([vx, vy, wz])
+    if c.min_command and not cmd.standing:
+        speed = float(np.hypot(cmd.vec[0], cmd.vec[1]))
+        if 0 < speed < c.min_command:   # (pure turning, with no forward or sideways part, stays as it is)
+            cmd.vec[:2] *= c.min_command / speed
     cmd.max_forward = max(cmd.max_forward, cmd.forward)
 
 

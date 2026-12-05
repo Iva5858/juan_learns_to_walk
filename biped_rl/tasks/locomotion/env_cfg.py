@@ -50,6 +50,8 @@ class CommandConfig:
                                             # (otherwise fast commands are rare); 0 = off
     straight_prob: float = 0.3              # of the remaining commands: no sideways or turn part
     resample_interval: tuple = (2.0, 8.0)   # s between new commands within an episode
+    min_command: float = 0.0                # m/s: a walking command slower than this (sideways and forward together)
+                                            # is raised to it, same direction (ToddlerBot: 0.05); 0 = off
     # Forward speed: the top of the range grows (speed curriculum) while the robot tracks its top
     # commands through whole, safe episodes, up to speed_limit: the sim finds the real top speed.
     speed_range: tuple = (0.0, 0.4)         # starting range [m/s]
@@ -96,6 +98,20 @@ class RewardWeights:
     # it exactly earned 0.52 and standing still 0.38, so no policy since v7_20 stepped backward or sideways.
     # Averaged over 0.8 s: 0.90 vs 0.38. 0 = off (per step, as before)
     tracking_window_s: float = 0.0
+    # How the terms combine (out/reports/Biped velocity reward and run setup.md):
+    #   "product": (alive + tracking x each task term) x exp(-penalties): the gait terms pay only while the speed is
+    #              met, so a first clumsy step in a new direction earns nothing more than standing still
+    #   "sum":     (alive + tracking_vel x tracking + the other task terms) x exp(-k_c x penalties): the gait terms
+    #              pay on their own (as in legged_gym, humanoid-gym, MuJoCo Playground), except swing/lift/step
+    #              terms while the command is ~zero (feet stay down when told to stand)
+    reward_mode: str = "product"
+    # humanoid-gym's low_speed: along the commanded direction, -2 when moving the wrong way, -1 when slower than half
+    # the command, +1.2 within 0.8-1.2x of it, x this weight; only for commands of at least min_command. 0 = off
+    low_speed: float = 0.0
+    # Penalty curriculum (Hwangbo et al. 2019, ANYmal): every penalty and the shoves x k_c, which starts at k0 and
+    # grows as k_c <- k_c^kd; never the speed objective. (k0, control steps of ONE environment at which k_c reaches
+    # 0.9: x n_envs for the whole run). Their k0 = 0.3 "to prevent the initial tendency to stand still". () = off
+    penalty_curriculum: tuple = ()
     tracking_lat_yaw: float = 0.5           # sideways speed and turn rate as commanded
     heading: float = 1.0                    # facing the target heading
     gait_contact: float = 1.0               # feet on the ground when the gait clock says stance

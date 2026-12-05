@@ -345,6 +345,14 @@ function camera(on) {
   $('dCamBtn').textContent = on ? 'Hide' : 'Show';
 }
 
+// Form controls are only written when the value changes and never while focused: rewriting an open <select> (value,
+// disabled or options) ~10 times a second left the browser's native menu stuck open (no choice, no way out but Cmd-R).
+const busy = el => document.activeElement === el;
+function put(el, prop, v) {
+  if (busy(el)) return;
+  if (prop === 'value' ? el.value !== String(v) : el[prop] !== v) el[prop] = v;
+}
+
 onState((S, full) => {
   const w = S.walker;
   vitals(S);
@@ -354,31 +362,30 @@ onState((S, full) => {
     $('dSimNote').textContent = `${S.sim.physics}${S.sim.physics === 'randomized' ? ' #' + S.sim.seed : ''} · ${n1(S.sim.t, 1)} s`
       + (S.sim.paused ? ' · paused' : '') + (S.sim.fallen ? ' · fallen' : '');
     $('dSimPause').textContent = S.sim.paused ? 'Resume' : 'Pause';
-    if (full && document.activeElement !== $('dSimPhysics')) $('dSimPhysics').value = S.sim.physics;
-    if (full && document.activeElement !== $('dSimView')) $('dSimView').value = S.sim.view;
+    if (full) { put($('dSimPhysics'), 'value', S.sim.physics); put($('dSimView'), 'value', S.sim.view); }
   }
   $('d3Note').textContent = S.sim ? 'simulated' : 'tilt and heading from the IMU';
   if (full) {
     const sel = $('dPolicy');
     const gs = $('dGetup'), gp = w.getup_policies || [];
     const opt = p => `<option value="${esc(p)}">${esc((w.labels || {})[p] ? `${w.labels[p]} · ${p}` : p)}</option>`;
-    if (gs.options.length !== gp.length) gs.innerHTML = gp.map(opt).join('') || '<option value="">no getup policy</option>';
-    if (sel.options.length !== w.policies.length) {
+    if (!busy(gs) && gs.options.length !== gp.length) gs.innerHTML = gp.map(opt).join('') || '<option value="">no getup policy</option>';
+    if (!busy(sel) && sel.options.length !== w.policies.length) {
       sel.innerHTML = w.policies.map(opt).join('');
       sel.value = w.policy || w.default || w.policies[w.policies.length - 1];
     }
     const c = S.camera;
-    $('dCamView').disabled = !c.stabilization_configured;
+    put($('dCamView'), 'disabled', !c.stabilization_configured);
     if ($('dCamView').disabled && $('dCamView').value !== 'raw') { $('dCamView').value = 'raw'; if (camOn) camera(true); }
     $('dCamNote').textContent = !c.available ? 'Camera unavailable: ' + c.error : c.error && camOn ? 'Camera error: ' + c.error
       : c.stabilization_error ? 'Stabilized view unavailable: ' + c.stabilization_error : camOn ? '' : 'Off until shown (the stream costs CPU).';
   }
-  if (w.running) $('dPolicy').value = w.policy;
-  $('dPolicy').disabled = w.running;
+  if (w.running) put($('dPolicy'), 'value', w.policy);
+  put($('dPolicy'), 'disabled', w.running);
   $('dStart').disabled = w.running || !w.policies.length || S.mode !== 'idle';
   $('dGetupBtn').disabled = w.running || !(w.getup_policies || []).length || S.mode !== 'idle';
   for (const id of ['dBoot', 'dHome']) $(id).disabled = S.mode !== 'idle';
-  $('dMs').value = w.move_ms;
+  put($('dMs'), 'value', w.move_ms);
   const r = w.ranges;
   $('dNote').textContent = r ? `this policy: ${r.forward_range[0]} to ${r.forward_range[1]} m/s, side ±${r.lateral_range[1]}, turn ±${r.yaw_rate_range[1]}` : '';
   if (w.running && w.command) {

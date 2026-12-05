@@ -2,6 +2,7 @@
 // servos and joints (move, hold, limits, flip), calibration, IMU, power and the Pi, buses, behaviours (gestures, modes,
 // following), voice, camera, the walk's timing, the simulator (with --sim) and the system (shut down).
 import {html, useEffect, useRef, useState} from '../vendor/preact-htm.module.js';
+import {Select} from './select.js';
 import {R, act, battery, has} from './store.js';
 
 export const n1 = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? '?' : Number(v).toFixed(d);
@@ -137,8 +138,8 @@ export function ImuPanel({S}) {
     <div class="row"><button class="small" title="measure the gyro's bias over 2 s (also done at start-up)" onClick=${() => act('cal/zero_gyro')}>Zero gyro (still, 2 s)</button>
       <button class="small" title="the lean shown becomes relative to now; the policy always gets the raw tilt" onClick=${() => act('cal/imu_level')}>Level here (display only)</button></div>
     <details><summary class="sub">Axes and bus (set once, when mounting the IMU)</summary>
-      <div class="row">torso x, y, z from sensor ${[0, 1, 2].map(k => html`<select value=${ax[k]} onChange=${e => { const a = [...ax]; a[k] = e.target.value; setAxes(a); }}>
-        ${['x', '-x', 'y', '-y', 'z', '-z'].map(o => html`<option>${o}</option>`)}</select>`)}
+      <div class="row">torso x, y, z from sensor ${[0, 1, 2].map(k => html`<${Select} value=${ax[k]} onChange=${e => { const a = [...ax]; a[k] = e.target.value; setAxes(a); }}>
+        ${['x', '-x', 'y', '-y', 'z', '-z'].map(o => html`<option>${o}</option>`)}</${Select}>`)}
         <button class="small" onClick=${() => act('cal/imu', {axes: ax.join(',')})}>Apply</button></div>
       <div class="row">I2C bus <input type="number" min="0" max="20" style="width:60px" value=${bus ?? st.bus} onChange=${e => setBus(+e.target.value)}/>
         <button class="small" onClick=${() => act('cal/imu', {bus: bus ?? st.bus})}>Apply</button></div>
@@ -309,16 +310,16 @@ export function SimPanel({S}) {
   return html`<div>
     <div class="sub">${sim.physics}${sim.physics === 'randomized' ? ' #' + sim.seed : ''} · ${n1(sim.t, 1)} s${sim.paused ? ' · paused' : ''}${sim.fallen ? ' · fallen' : ''}</div>
     <div class="row"><span class="sub">reset to</span>${['home', 'straight', 'face_down'].map(p => html`<button class="small" onClick=${() => act('sim/reset', {pose: p})}>${p.replace('_', ' ')}</button>`)}</div>
-    <div class="row"><select value=${physics} onChange=${e => setPhysics(e.target.value)}><option value="nominal">nominal</option>
-      <option value="measured">measured servos</option><option value="randomized">randomized</option></select>
+    <div class="row"><${Select} value=${physics} onChange=${e => setPhysics(e.target.value)}><option value="nominal">nominal</option>
+      <option value="measured">measured servos</option><option value="randomized">randomized</option></${Select}>
       <label class="sub">seed <input type="number" min="0" style="width:56px" value=${seed} onChange=${e => setSeed(+e.target.value)}/></label>
       <button class="small" onClick=${() => act('sim/physics', {physics, seed})}>Apply</button></div>
-    <div class="row"><span class="sub">shove</span><select value=${shove} onChange=${e => setShove(+e.target.value)}>${[0.2, 0.4, 0.6, 0.8].map(v => html`<option value=${v}>${v} m/s</option>`)}</select>
+    <div class="row"><span class="sub">shove</span><${Select} value=${shove} onChange=${e => setShove(+e.target.value)}>${[0.2, 0.4, 0.6, 0.8].map(v => html`<option value=${v}>${v} m/s</option>`)}</${Select}>
       ${[['fwd', 1, 0], ['back', -1, 0], ['left', 0, 1], ['right', 0, -1]].map(([l, f, s]) => html`<button class="small" onClick=${() => act('sim/shove', {forward: f * shove, left: s * shove})}>${l}</button>`)}</div>
-    <div class="row"><span class="sub">time</span><select value=${speed} onChange=${e => { setSpeed(+e.target.value); act('sim/pause', {on: !!sim.paused, speed: +e.target.value}); }}>
-      ${[[1, 'real time'], [0.5, '0.5×'], [0.25, '0.25×'], [0.1, '0.1×']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select>
+    <div class="row"><span class="sub">time</span><${Select} value=${speed} onChange=${e => { setSpeed(+e.target.value); act('sim/pause', {on: !!sim.paused, speed: +e.target.value}); }}>
+      ${[[1, 'real time'], [0.5, '0.5×'], [0.25, '0.25×'], [0.1, '0.1×']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</${Select}>
       <button class="small" onClick=${() => act('sim/pause', {on: !sim.paused, speed})}>${sim.paused ? 'Resume' : 'Pause'}</button>
-      <span class="sub">camera</span><select value=${sim.view} onChange=${e => act('sim/view', {view: e.target.value})}><option value="chase">chase</option><option value="head">Juan's head</option></select></div>
+      <span class="sub">camera</span><${Select} value=${sim.view} onChange=${e => act('sim/view', {view: e.target.value})}><option value="chase">chase</option><option value="head">Juan's head</option></${Select}></div>
   </div>`;
 }
 
@@ -351,8 +352,8 @@ export function View3DPanel({S}) {
   }, []);
   useEffect(() => { if (view.current) view.current.update(S); });
   return html`<div class="view3d">
-    <div class="row"><select value=${detail || 'low'} onChange=${e => { setDetail(e.target.value); view.current && view.current.setDetail(e.target.value); }}>
-      ${['off', 'boxes', 'low', 'high'].map(d => html`<option value=${d}>${d}</option>`)}</select>
+    <div class="row"><${Select} value=${detail || 'low'} onChange=${e => { setDetail(e.target.value); view.current && view.current.setDetail(e.target.value); }}>
+      ${['off', 'boxes', 'low', 'high'].map(d => html`<option value=${d}>${d}</option>`)}</${Select}>
       <label class="sub"><input type="checkbox" checked=${follow} onChange=${e => { setFollow(e.target.checked); if (view.current) view.current.follow = e.target.checked; }}/> follow</label>
       <button class="small" onClick=${() => view.current && view.current.home()}>Reset view</button>
       <span class=${error ? 'warn' : 'sub'}>${error ? '3D unavailable in this browser: ' + error : S.sim ? 'simulated' : 'tilt and heading from the IMU'}</span></div>

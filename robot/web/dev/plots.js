@@ -2,6 +2,7 @@
 // timing), the last 10-120 s, 10 samples a second. Drawn on a canvas, so a full screen of them costs the robot nothing:
 // the data comes from the same state stream the page already reads.
 import {html, useEffect, useRef, useState} from '../vendor/preact-htm.module.js';
+import {Select} from './select.js';
 import {SIGNALS, history} from './store.js';
 
 const COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#fff176', '#4db6ac', '#f06292'];
@@ -69,11 +70,11 @@ export function Plot({initial = 'Tilt', compact = false}) {
   const last = n => { const s = history.series[n] || []; const v = s[s.length - 1]; return v === null || v === undefined ? '?' : v.toFixed(2); };
   return html`<div class=${'plot' + (compact ? ' compact' : '')}>
     <div class="row">
-      <select onChange=${e => { if (e.target.value) setNames(PRESETS[e.target.value]); }}>
-        <option value="">preset…</option>${Object.keys(PRESETS).map(p => html`<option value=${p}>${p}</option>`)}</select>
-      <select value=${adding} onChange=${e => { const v = e.target.value; if (v && !names.includes(v)) setNames([...names, v]); setAdding(''); }}>
-        <option value="">+ signal…</option>${Object.keys(SIGNALS).map(s => html`<option value=${s}>${s} (${SIGNALS[s][1]})</option>`)}</select>
-      <select value=${seconds} onChange=${e => setSeconds(+e.target.value)}>${[10, 30, 60, 120].map(s => html`<option value=${s}>${s} s</option>`)}</select>
+      <${Select} onChange=${e => { if (e.target.value) setNames(PRESETS[e.target.value]); }}>
+        <option value="">preset…</option>${Object.keys(PRESETS).map(p => html`<option value=${p}>${p}</option>`)}</${Select}>
+      <${Select} value=${adding} onChange=${e => { const v = e.target.value; if (v && !names.includes(v)) setNames([...names, v]); setAdding(''); }}>
+        <option value="">+ signal…</option>${Object.keys(SIGNALS).map(s => html`<option value=${s}>${s} (${SIGNALS[s][1]})</option>`)}</${Select}>
+      <${Select} value=${seconds} onChange=${e => setSeconds(+e.target.value)}>${[10, 30, 60, 120].map(s => html`<option value=${s}>${s} s</option>`)}</${Select}>
     </div>
     <div class="legend">${names.map((n, k) => html`<span style=${`color:${COLORS[k % COLORS.length]}`} title="click to remove"
       onClick=${() => setNames(names.filter(x => x !== n))}>■ ${n} <b>${last(n)}</b> ${SIGNALS[n] ? SIGNALS[n][1] : ''} ×</span>`)}</div>

@@ -11,7 +11,7 @@ and returns the weighted term: f(env, s, w), where s is the step data the enviro
 """
 import numpy as np
 
-from biped_rl.tasks.locomotion.mdp import commands, reference
+from biped_rl.tasks.locomotion.mdp import commands, curriculums, reference
 
 
 # --------------------------------------------------------------------- task terms (x tracking)
@@ -121,7 +121,29 @@ def ref_joints(env, s, w):
     return w.ref_joints * float(np.exp(-np.sum((s.q - reference.pose_now(env)) ** 2) / w.ref_joints_sigma2))
 
 
-FREE_RUN_TERMS = (net_speed, free_air_time, swing_knee, ref_joints)
+def low_speed(env, s, w):
+    """humanoid-gym's low_speed, along the commanded direction: -2 moving the wrong way, -1 slower than half the
+    command, +1.2 within 0.8-1.2x of it, 0 otherwise; only for commands of at least min_command (0.05 when unset)."""
+    if w.low_speed == 0 or env.command.standing:
+        return 0.0
+    c = np.array(s.cmd[:2], dtype=float)
+    speed = float(np.hypot(*c))
+    if speed < max(env.cfg.command.min_command, 0.05):
+        return 0.0
+    along = float(np.dot((s.vx, s.vy), c / speed))
+    if along < 0:
+        return -2.0 * w.low_speed
+    if along < 0.5 * speed:
+        return -1.0 * w.low_speed
+    if 0.8 * speed <= along <= 1.2 * speed:
+        return 1.2 * w.low_speed
+    return 0.0
+
+
+FREE_RUN_TERMS = (net_speed, free_air_time, swing_knee, ref_joints, low_speed)
+# Terms about stepping: with reward_mode "sum", off while the command is ~zero (no reward for marching on the spot
+# when told to stand or barely move).
+STEPPING_TERMS = ("feet_clearance", "step_length", "feet_air_time", "swing_lift", "swing_reach")
 
 
 TASK_TERMS = (tracking_vel, tracking_lat_yaw, heading, gait_contact, feet_clearance, step_length, feet_air_time,
@@ -350,7 +372,17 @@ def compute(env, s):
     s.speed_error = abs(err)
     env.episode.speed_err_sum += np.sqrt(err2)
 
-    task = {f.__name__: s.tracking * f(env, s, w) for f in TASK_TERMS}
+    if w.reward_mode == "sum":
+        moving = not env.command.standing and (np.hypot(*s.cmd[:2]) >= 0.05 or abs(s.cmd[2]) >= 0.1)
+        task = {f.__name__: f(env, s, w) for f in TASK_TERMS}
+        task["tracking_vel"] *= s.tracking
+        if not moving:
+            for k in STEPPING_TERMS:
+                task[k] = 0.0
+    elif w.reward_mode == "product":
+        task = {f.__name__: s.tracking * f(env, s, w) for f in TASK_TERMS}
+    else:
+        raise ValueError(f"reward_mode must be 'product' or 'sum', not {w.reward_mode!r}")
     task.update({f.__name__: f(env, s, w) for f in FREE_RUN_TERMS})
     pen = {f.__name__: f(env, s, w) for f in PENALTY_TERMS}
     s.recovering = (env.episode.t - env.episode.last_push < 1.0
@@ -360,4 +392,7 @@ def compute(env, s):
         for k in PAUSED_WHILE_RECOVERING:
             pen[k] = 0.0
     penalty = sum(pen.values())
+    if w.penalty_curriculum:
+        env.curriculum.penalty_steps += 1
+        penalty *= curriculums.penalty_factor(env)
     return (w.alive + sum(task.values())) * float(np.exp(-penalty)), task, pen, penalty

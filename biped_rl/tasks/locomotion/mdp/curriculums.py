@@ -5,6 +5,8 @@ own; biped_rl/training/stages.py carries them over between runs (curriculum.json
   whole, safe episodes (CommandConfig.speed_range .. speed_limit).
 * physics difficulty: scales all the randomization, 0 (the nominal robot) -> 1 (RandomizationConfig.physics_curriculum).
 * push strength: per push direction relative to the robot (RandomizationConfig.push_curriculum).
+* penalty factor k_c: scales every penalty and the shoves, rising from k0 towards 1 over the run
+  (RewardWeights.penalty_curriculum; Hwangbo et al. 2019).
 """
 import numpy as np
 
@@ -12,7 +14,7 @@ import numpy as np
 def state(env):
     cur = env.curriculum
     return {"speed_max": float(cur.speed_max), "difficulty": float(cur.difficulty),
-            "push_level": cur.push_level.tolist()}
+            "push_level": cur.push_level.tolist(), "penalty_steps": int(cur.penalty_steps)}
 
 
 def set_state(env, state):
@@ -25,6 +27,20 @@ def set_state(env, state):
     # level), which would start the physics stage at full strength (juan_v8j): None keeps difficulty_start
     if env.cfg.randomization.physics_curriculum and state.get("difficulty") is not None:
         cur.difficulty = float(state["difficulty"])
+    cur.penalty_steps = int(state.get("penalty_steps", 0))
+
+
+def penalty_factor(env):
+    """k_c in (0, 1]: k0^(kd^n) after n control steps of this environment, kd chosen so that k_c = 0.9 at the
+    configured step count (Hwangbo et al. 2019 update k_c <- k_c^kd, here per control step). 1 when off."""
+    pc = env.cfg.rewards.penalty_curriculum
+    if not pc:
+        return 1.0
+    k0, steps_to_09 = float(pc[0]), float(pc[1])
+    if k0 >= 1.0:
+        return 1.0
+    kd = (np.log(0.9) / np.log(k0)) ** (1.0 / max(steps_to_09, 1.0))
+    return float(k0 ** (kd ** env.curriculum.penalty_steps))
 
 
 def episode_was_safe(env):

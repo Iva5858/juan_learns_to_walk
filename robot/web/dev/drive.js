@@ -5,6 +5,7 @@
 // stopping dead from a fast walk tipped the robot over (robot logs, 2026-11-03). The robot caps the command to what
 // the policy was trained for.
 import {html, useEffect, useRef, useState} from '../vendor/preact-htm.module.js';
+import {Select} from './select.js';
 import {R, act} from './store.js';
 
 const STEP = 0.05, DECEL = 0.5, DEAD = 0.15;
@@ -156,16 +157,16 @@ export function DrivePanel({S}) {
   const capped = got && st.sent && w.command_source === 'page' && st.sent.some((v, k) => Math.abs(v - got[k]) > 0.005);
   return html`<div class="drivepanel">
     <div class="row">
-      <select value=${pol} disabled=${w.running} onChange=${e => setPolicy(e.target.value)} style="flex:1">
-        ${w.policies.map(p => html`<option value=${p}>${label(p)}</option>`)}</select>
+      <${Select} value=${pol} disabled=${w.running} onChange=${e => setPolicy(e.target.value)} style="flex:1">
+        ${w.policies.map(p => html`<option value=${p}>${label(p)}</option>`)}</${Select}>
       <button class="go" disabled=${w.running || !w.policies.length || !idle} onClick=${start}>Start</button>
       <button class="danger" title="Esc" onClick=${() => act('policy/stop')}>Stop (hold)</button>
       <button title="P: stop, logged as a pickup, not a fall" onClick=${() => act('policy/stop', {why: 'pickup'})}>Pick up</button>
     </div>
     <div class="row">
       <span class="sub">Face down:</span>
-      <select value=${gsel} onChange=${e => setGetup(e.target.value)} style="flex:1">
-        ${gp.length ? gp.map(p => html`<option value=${p}>${label(p)}</option>`) : html`<option value="">no getup policy</option>`}</select>
+      <${Select} value=${gsel} onChange=${e => setGetup(e.target.value)} style="flex:1">
+        ${gp.length ? gp.map(p => html`<option value=${p}>${label(p)}</option>`) : html`<option value="">no getup policy</option>`}</${Select}>
       <label class="sub" title="once up, the walking policy takes over"><input type="checkbox" checked=${thenWalk}
         onChange=${e => setThenWalk(e.target.checked)}/> then walker</label>
       <button class="go" disabled=${w.running || !gp.length || !idle}
@@ -175,8 +176,8 @@ export function DrivePanel({S}) {
       <button disabled=${!idle} title="straight legs, then the home crouch" onClick=${() => act('boot')}>Boot</button>
       <button disabled=${!idle} onClick=${() => act('pose', {name: 'home'})}>Home</button>
       <button onClick=${() => act('relax')}>Relax all</button>
-      <label class="sub">servo move <select value=${w.move_ms} onChange=${e => act('policy/move_ms', {ms: +e.target.value})}>
-        <option value="0">0 ms (as trained)</option><option value="20">20 ms</option></select></label>
+      <label class="sub">servo move <${Select} value=${w.move_ms} onChange=${e => act('policy/move_ms', {ms: +e.target.value})}>
+        <option value="0">0 ms (as trained)</option><option value="20">20 ms</option></${Select}></label>
       <span class="sub">${r ? `policy range ${r.forward_range[0]}…${r.forward_range[1]} m/s · side ±${r.lateral_range[1]} · turn ±${r.yaw_rate_range[1]}` : ''}</span>
     </div>
     <div class="cmd"><b>${fmt(st.cmd)}</b>
@@ -194,8 +195,8 @@ export function DrivePanel({S}) {
           <${Hold} k="sideL" title=", held">← side<//><${Hold} k="sideR" title=". held">side →<//>
           <button style="grid-column:1/-1" title="Space" onClick=${standStill}>Stand still</button></div>
         <div class="row sub">
-          <label>turn <select onChange=${e => { st.turnRate = +e.target.value; }}><option>0.2</option><option selected>0.4</option><option>0.6</option></select> rad/s</label>
-          <label>side <select onChange=${e => { st.sideSpeed = +e.target.value; }}><option>0.05</option><option selected>0.1</option><option>0.15</option></select> m/s</label>
+          <label>turn <${Select} onChange=${e => { st.turnRate = +e.target.value; }}><option>0.2</option><option selected>0.4</option><option>0.6</option></${Select}> rad/s</label>
+          <label>side <${Select} onChange=${e => { st.sideSpeed = +e.target.value; }}><option>0.05</option><option selected>0.1</option><option>0.15</option></${Select}> m/s</label>
           <label><input type="checkbox" onChange=${e => { st.stickHold = e.target.checked; }}/> joystick keeps its speed</label>
         </div>
         <div class="sub">${st.padName ? 'gamepad: ' + st.padName.slice(0, 40) : 'keys: 0–6 speed · ↑↓ ±0.05 · ←→ turn · , . side · Space stand · Esc stop · P pick up'}</div>

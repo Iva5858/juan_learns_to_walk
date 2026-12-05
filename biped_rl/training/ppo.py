@@ -36,11 +36,13 @@ POLICY_CFG = dict(
 )
 
 
-def new_model(cfg, env, tensorboard_log=None, actor=None, log_std_init=None):
+def new_model(cfg, env, tensorboard_log=None, actor=None, log_std_init=None, ppo=None):
     """A fresh PPO model and the observation/reward normalization around `env` (a VecEnv).
     Mirror-symmetric (policy and normalization). `actor`: the policy's hidden layer widths, if not the
     default (the saved model keeps them, so runs resuming from it use the same). `log_std_init`: the starting
-    exploration noise (log of its std, in action units), if not the default. Returns (model, env)."""
+    exploration noise (log of its std, in action units), if not the default. `ppo`: PPO_CFG settings to change
+    (ent_coef, batch_size, n_epochs, target_kl, gamma...; rollout_steps = samples per update over all workers).
+    Returns (model, env)."""
     env = VecNormalize(env, norm_obs=True, norm_reward=True, clip_obs=10.0, gamma=PPO_CFG["gamma"])
     probe = BipedEnv(cfg.to_dict())
     mismatch = check_robot_mirror(probe)
@@ -50,7 +52,12 @@ def new_model(cfg, env, tensorboard_log=None, actor=None, log_std_init=None):
                          "or the robot is not symmetric)")
     mirror = mirror_maps(probe)
     env.obs_rms = SymmetricRunningMeanStd(mirror[0], mirror[1], shape=env.observation_space.shape)
-    model = PPO(AsymmetricActorCritic, env, **{**PPO_CFG, "n_steps": n_steps_for(env.num_envs)},
+    ppo = dict(ppo or {})
+    rollout = int(ppo.pop("rollout_steps", ROLLOUT_STEPS))
+    unknown = set(ppo) - set(PPO_CFG)
+    if unknown:
+        raise SystemExit(f"unknown PPO setting(s): {', '.join(sorted(unknown))}")
+    model = PPO(AsymmetricActorCritic, env, **{**PPO_CFG, **ppo, "n_steps": max(1, rollout // env.num_envs)},
                 policy_kwargs={"actor_obs_dim": probe.actor_obs_dim, "mirror": mirror, **POLICY_CFG,
                                **({"net_arch": {**POLICY_CFG["net_arch"], "pi": list(actor)}} if actor else {}),
                                **({"log_std_init": log_std_init} if log_std_init is not None else {})},

@@ -71,6 +71,7 @@ class TrainingDashboard(BaseCallback):
                 self._add("1_overview/push_strength_mps_avg_direction", info["push_level_mean"])
                 self._add("1_overview/push_strength_mps_weakest_direction", info["push_level_min"])
                 self._add("1_overview/physics_difficulty", info["physics_difficulty"])
+                self._add("1_overview/penalty_factor", info.get("penalty_factor", 1.0))
                 self._add("3_hardware/peak_torque_x_stall", info["peak_torque_stall"])
                 self._add("3_hardware/peak_joint_speed_x_servo_max", info["max_joint_speed_ratio"])
                 self._add("3_hardware/landing_force_x_body_weight", info["peak_force_bw"])
@@ -521,3 +522,45 @@ class StallStop(BaseCallback):
 
     def _on_step(self):
         return not self.stop
+
+
+class _Rate:
+    """A learning-rate schedule that can be changed and still saved with the model (a lambda would drag the callback
+    into the saved file)."""
+
+    def __init__(self, value):
+        self.value = float(value)
+
+    def __call__(self, _progress):
+        return self.value
+
+
+class AdaptiveLR(BaseCallback):
+    """rsl_rl's adaptive learning rate for SB3's PPO: after every update, the rate /1.5 when the KL between the old
+    and new policy was above 2x `desired_kl`, x1.5 when below half of it, kept within [1e-5, 1e-2]. Keeps each update
+    about as large as intended while the noise and rewards change (legged_gym, IsaacLab: desired_kl 0.01)."""
+
+    def __init__(self, desired_kl=0.01, lo=1e-5, hi=1e-2):
+        super().__init__()
+        self.desired_kl, self.lo, self.hi = desired_kl, lo, hi
+        self.lr = None
+
+    def _on_training_start(self):
+        self.rate = _Rate(self.model.lr_schedule(1.0))
+        self.model.lr_schedule = self.rate
+        self.lr = self.rate.value
+
+    def _on_rollout_start(self):
+        # the last update's KL is still in the logger here (SB3 dumps after collecting the next rollout)
+        kl = self.model.logger.name_to_value.get("train/approx_kl")
+        if kl is None:
+            return
+        if kl > 2.0 * self.desired_kl:
+            self.lr = max(self.lo, self.lr / 1.5)
+        elif kl < 0.5 * self.desired_kl:
+            self.lr = min(self.hi, self.lr * 1.5)
+        self.rate.value = self.lr
+        self.logger.record("train/adaptive_lr", self.lr)
+
+    def _on_step(self):
+        return True

@@ -124,6 +124,7 @@ def push_robot(env, s, terminated, truncated):
             cur.pending_push = (k, ep.t)
         else:
             push = rng.uniform(-rc.push_velocity, rc.push_velocity, 2)
+        push = push * curriculums.penalty_factor(env)   # shoves grow with the penalties (1 when that's off)
         env.data.qvel[0:2] += push
         ep.last_push = ep.t
         ep.last_push_vec = push  # for drawing the shove in videos

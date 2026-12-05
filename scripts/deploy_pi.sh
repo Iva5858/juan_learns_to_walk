@@ -36,8 +36,19 @@ ssh "$PI" "set -e; cd $DIR
     # The Pi's own calibration: kept in ~/juan_calibration/ (one copy per deploy, never overwritten) and
     # put back whatever happens, a failed pull included
     mkdir -p ~/juan_calibration; CAL=~/juan_calibration/calibration_\$(date +%Y%m%d_%H%M%S).json
+    # A file equal to git's is almost never the Pi's own: an earlier deploy was cut off before putting it back
+    # (Dec 4: a dropped hotspot link left git's old calibration in place). Stop and name the copies to check.
+    if git diff --quiet HEAD -- robot/calibration.json 2>/dev/null && [ -z \"${KEEP_GIT_CALIBRATION:-}\" ]; then
+        echo '!! robot/calibration.json on the Pi is the same as git'\''s: probably not this robot'\''s calibration.' >&2
+        echo '   Its saved copies (newest first; put the right one back with cp, then deploy again):' >&2
+        ls -lt ~/juan_calibration/ | head -6 | sed 's/^/     /' >&2
+        echo '   If git'\''s really is the right one: KEEP_GIT_CALIBRATION=1 ./scripts/deploy_pi.sh' >&2
+        exit 1
+    fi
     [ -f robot/calibration.json ] && cp robot/calibration.json \$CAL
+    # put back on any exit, a dropped ssh link (HUP) or Ctrl-C included
     trap '[ -f \$CAL ] && cp \$CAL robot/calibration.json' EXIT
+    trap 'exit 1' HUP INT TERM PIPE
     git checkout -q -- robot/calibration.json 2>/dev/null || rm -f robot/calibration.json   # out of git's way
     git checkout -q -- robot/policies/ 2>/dev/null || true   # the Pi's copies, changed or not in git:
     git clean -fq -- 'robot/policies/*.npz'                   # step 2 copies this computer's over them
