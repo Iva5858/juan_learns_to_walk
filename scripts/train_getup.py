@@ -111,6 +111,8 @@ def main():
     p.add_argument("--randomization", nargs="*", default=[], action="extend", metavar="NAME=VALUE",
                    help="override randomization settings (after --physics-from), e.g. --randomization nominal_delay_range=1,4 "
                         "(the nominal robot) or action_delay_steps=3,4 (randomized robots)")
+    p.add_argument("--robot", nargs="*", default=[], action="extend", metavar="NAME=VALUE",
+                   help="override robot settings, e.g. --robot model_path=biped_v7_mujoco/mjcf/rl_scene_play.xml (the play model)")
     p.add_argument("--resume", help="a getup run to continue from (its policy and normalization)")
     p.add_argument("--min-std", type=float, default=0.2, help="with --resume: raise the exploration noise to at least this")
     p.add_argument("--lr", type=float, help="with --resume: learning rate (default: the run's own, 3e-4)")
@@ -134,6 +136,11 @@ def main():
             raise SystemExit(f"unknown start setting {k}: {', '.join(GetUpStart.__dataclass_fields__)}")
         start[k] = bool(int(v)) if k == "any_heading" else float(v)
     cfg = config(args.seconds, args.physics_from)
+    for item in args.robot:
+        k, v = item.split("=")
+        if not hasattr(cfg.robot, k):
+            raise SystemExit(f"unknown robot setting: {k}")
+        setattr(cfg.robot, k, parse_value(v))
     for item in args.randomization:
         k, v = item.split("=")
         if not hasattr(cfg.randomization, k):

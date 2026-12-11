@@ -21,7 +21,7 @@ import time
 import numpy as np
 
 from robot.imu import tilt_deg, tilted
-from robot.joints import BY_NAME, COUNTS_PER_DEG, NAMES
+from robot.joints import BY_NAME, COUNTS_PER_DEG, NAMES, STRAIGHT
 from robot.policy import Controller, Policy
 
 TILT_RELAX_DEG = 40
@@ -30,6 +30,11 @@ LINK_STAND_S = 2.0
 LINK_STOP_S = 6.0
 START_TOLERANCE_DEG = 10   # every joint within this of home to start
 START_TILT_DEG = 20        # and the torso within this of upright
+# Before getting up, the legs go straight wherever it fell (any side, legs anywhere) and are held there, as every
+# getup trains from (tasks/getup.py: legs straight, held SETTLE_S, then the policy): only which way it lies varies.
+GETUP_STRAIGHTEN_MS = 1000    # move to straight legs (knees at GETUP_KNEE_DEG: the getups' knee limit, knee_min_deg 5)
+GETUP_STRAIGHT_HOLD_S = 1.0   # held straight before the getup policy starts (SETTLE_S); GETUP_STRAIGHTEN_MS 0: no straightening
+GETUP_KNEE_DEG = 5.0
 GETUP_TIMEOUT_S = 6.0      # getting up (start_getup): not up by then -> stop and relax. One try: the getups train
                            # 5 s episodes; retrying after a fall means falling again with the servos driving
 GETUP_HOLD_S = 30.0        # getup only (no walker): how long the getup policy keeps it standing, then hold
@@ -123,7 +128,7 @@ class Walker:
         following a person): it doesn't hold off the lost-connection stop and is refused once the link is quiet."""
         if self.ctrl is None:
             return "policy not running"
-        if self.phase in ("getup", "hold"):
+        if self.phase in ("straighten", "getup", "hold"):
             return "getting up: commands once it is up"
         if self.steer_owner and source != self.steer_owner:
             return f"{self.steer_owner} is steering: stop it first"
@@ -211,20 +216,47 @@ class Walker:
         sensors, why = self._sensors()
         if sensors is None:
             return why
-        self.ctrl = Controller(getup)
-        self.ctrl.start(sensors)
-        self.phase, self.next_policy = "getup", walker
-        self.getup_deadline = time.monotonic() + GETUP_TIMEOUT_S
-        self.up_since = None
         self.policy_name = f"{getup_name}+{walker_name}" if walker_name else getup_name
-        self.running, self.status = True, "getting up"
         self.command_source, self.steer_owner = None, "getup"
-        self.heartbeat()
-        self.thread = threading.Thread(target=self._loop, daemon=True)
+        if GETUP_STRAIGHTEN_MS > 0:
+            straight = dict(STRAIGHT, left_knee=GETUP_KNEE_DEG, right_knee=GETUP_KNEE_DEG)
+            err = r.pose(straight, GETUP_STRAIGHTEN_MS)
+            if err:
+                return f"can't straighten the legs: {err}"
+            self.ctrl, self.next_policy = Controller(getup), walker
+            self.phase, self.running, self.status = "straighten", True, "straightening the legs"
+            self.heartbeat()
+            self.thread = threading.Thread(target=self._straighten_then_getup, daemon=True)
+        else:
+            self._begin_getup(Controller(getup), walker, sensors)
+            self.heartbeat()
+            self.thread = threading.Thread(target=self._loop, daemon=True)
         self.thread.start()
         if self.listener:
             self.listener("start")
         return None
+
+    def _begin_getup(self, ctrl, walker, sensors):
+        self.ctrl = ctrl
+        self.ctrl.start(sensors)
+        self.phase, self.next_policy = "getup", walker
+        self.getup_deadline = time.monotonic() + GETUP_TIMEOUT_S
+        self.up_since = None
+        self.running, self.status = True, "getting up"
+
+    def _straighten_then_getup(self):
+        """The straightening phase: wait for the legs to reach straight and hold, then the getup policy (_loop)."""
+        end = time.monotonic() + GETUP_STRAIGHTEN_MS / 1000 + GETUP_STRAIGHT_HOLD_S
+        while self.running and time.monotonic() < end:
+            time.sleep(0.02)
+        if not self.running:   # stopped meanwhile
+            return
+        sensors, why = self._sensors()
+        if sensors is None:
+            self.stop(f"stopped: {why}", relax=True)
+            return
+        self._begin_getup(self.ctrl, self.next_policy, sensors)
+        self._loop()
 
     def _getup_step(self, sensors):
         """While getting up: hand over to the walking policy once up; give up after GETUP_TIMEOUT_S."""

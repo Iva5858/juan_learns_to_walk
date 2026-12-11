@@ -24,6 +24,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 from biped_rl.runs import load_policy, physics_run
 from biped_rl.tasks.getup import GetUpEnv, config
 from biped_rl.tasks.locomotion import BipedEnv, EnvConfig
+from robot.walker import UP_HOLD_S, UP_RATE, UP_TILT_DEG  # the robot's own "up" check (--robot-check)
 
 MODEL_FIELDS = ("body_mass", "body_inertia", "body_ipos", "geom_friction", "dof_armature", "dof_frictionloss")
 
@@ -50,6 +51,9 @@ def main():
     p.add_argument("--joint-rad", type=float, default=0.5)
     p.add_argument("--stand-for", type=float, default=0.5, help="s on its feet before the walker takes over")
     p.add_argument("--at-idle", action="store_true", help="hand over when getup reaches idle (tasks/getup.py) instead")
+    p.add_argument("--robot-check", type=float, metavar="TIMEOUT_S",
+                   help="hand over as the robot does (robot/walker.py): torso within UP_TILT_DEG and turning under UP_RATE for "
+                        "UP_HOLD_S; not up within TIMEOUT_S (the robot: GETUP_TIMEOUT_S, 6) counts as never stood up")
     p.add_argument("--json", help="save the counts and the wear numbers to this file")
     p.add_argument("--hold", type=float, default=5.0, help="s the walker must keep it standing")
     p.add_argument("--shove", type=float, default=0.0, help="m/s shove 2 s after the handover, random direction")
@@ -62,7 +66,14 @@ def main():
     start = {"side_deg": a.side_deg, "joint_rad": a.joint_rad, "any_heading": True,
              "knee_min_deg": saved.get("start", {}).get("knee_min_deg")}   # the run's own knee limit, if any
     render = {"render_mode": "rgb_array", "width": 320, "height": 240} if a.video else {}
-    g = GetUpEnv(config(8.0, a.physics_from or None).to_dict(), weights, start, **render)
+    gcfg = config(8.0, a.physics_from or None)
+    run_cfg = json.loads((gdir / "config.json").read_text())
+    gcfg.robot.model_path = run_cfg["robot"]["model_path"]   # the getup run's model
+    for k in ("backlash", "joint_play_scale"):   # and its joint slack (the play model has its own: no extra backlash)
+        if k in run_cfg["randomization"]:
+            v = run_cfg["randomization"][k]
+            setattr(gcfg.randomization, k, tuple(v) if isinstance(v, list) else v)
+    g = GetUpEnv(gcfg.to_dict(), weights, start, **render)
     gm = PPO.load(gdir / "final_model", device="cpu")
     gn = VecNormalize.load(str(gdir / "vecnormalize.pkl"), DummyVecEnv([lambda: g]))
     gn.training = False
@@ -79,8 +90,11 @@ def main():
     for seed in range(a.seeds):
         frames = []
         obs, _ = g.reset(seed=seed)
-        handed = None
-        for i in range(g._max_steps):
+        handed, up_for = None, 0.0
+        steps = g._max_steps if a.robot_check is None else int(max(a.robot_check, 0.1) / g.dt)
+        if a.robot_check is not None:
+            g._max_steps = max(g._max_steps, steps + 1)
+        for i in range(steps):
             obs, _, _, _, info = g.step(gm.predict(gn.normalize_obs(obs), deterministic=True)[0])
             wear["load"].append(info["load_fraction"])
             wear["reversals"].append(info["joint_reversals"] / g.dt)
@@ -88,7 +102,15 @@ def main():
             wear["impact"] = max(wear["impact"], info["peak_force_bw"])
             if a.video and seed < 4 and i % 2:
                 frames.append(g.render())
-            if (getattr(g.episode, "idle_for", 0.0) >= 0.5) if a.at_idle else g.episode.stood_for >= a.stand_for:
+            if a.robot_check is not None:
+                gb = g.gravity_body()
+                tilt = np.degrees(np.arccos(np.clip(-gb[2], -1.0, 1.0)))
+                rate = np.linalg.norm((g.root_rot().T @ g.data.qvel[3:6])[:2])
+                up_for = up_for + g.dt if (tilt < UP_TILT_DEG and rate < UP_RATE) else 0.0
+                done = up_for >= UP_HOLD_S
+            else:
+                done = (getattr(g.episode, "idle_for", 0.0) >= 0.5) if a.at_idle else g.episode.stood_for >= a.stand_for
+            if done:
                 handed = (i + 1) * g.dt
                 break
         if handed is None:

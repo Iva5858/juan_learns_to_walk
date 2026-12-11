@@ -106,3 +106,36 @@ def test_adaptive_lr_follows_the_kl_and_saves():
     assert cb.model.lr_schedule(0.5) == pytest.approx(1e-3)
     assert pickle.loads(pickle.dumps(cb.model.lr_schedule))(0.0) == pytest.approx(1e-3)
     assert isinstance(cb.model.lr_schedule, _Rate)
+
+
+def test_standing_check_skipped_below_stand_check_from():
+    cfg = EnvConfig()
+    r = cfg.randomization
+    r.enabled, r.physics_curriculum, r.reject_unstandable, r.stand_check_from = True, True, 20, 0.1
+    env = BipedEnv(cfg.to_dict())
+    calls = []
+    env.can_stand = lambda seconds: calls.append(seconds) or True
+    env.curriculum.difficulty = 0.0
+    env.reset(seed=0)
+    assert calls == []
+    env.curriculum.difficulty = 0.5
+    env.reset(seed=1)
+    assert len(calls) == 1
+    assert EnvConfig().randomization.stand_check_from == 0.0
+
+
+def test_stepping_mode_keeps_heading_and_rhythm_tied_to_the_speed():
+    env = make_env(reward_mode="stepping", feet_clearance=0.3)
+    env.set_command(0.3, 0.0, 0.0)          # standing still at a walk command: tracking ~0
+    s, (_, task, _, _) = terms(env)
+    for k in ("tracking_vel", "heading", "tracking_lat_yaw", "gait_contact"):
+        assert task[k] <= s.tracking * max(getattr(env.cfg.rewards, k), 1e-9) * 1.0001 + 1e-12
+    assert s.tracking < 0.2 and task["heading"] < 0.2 * env.cfg.rewards.heading
+
+
+def test_clip_negative_keeps_each_step_at_zero_or_above():
+    env = make_env(reward_mode="stepping", low_speed=5.0, clip_negative=True)
+    env.set_command(0.3, 0.0, 0.0)          # standing at a walk command: low_speed -5, tracking ~0
+    _, (reward, task, _, _) = terms(env)
+    assert task["low_speed"] < 0 and reward == 0.0
+    assert EnvConfig().rewards.clip_negative is False

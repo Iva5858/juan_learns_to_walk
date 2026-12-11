@@ -103,11 +103,18 @@ class RewardWeights:
     #              met, so a first clumsy step in a new direction earns nothing more than standing still
     #   "sum":     (alive + tracking_vel x tracking + the other task terms) x exp(-k_c x penalties): the gait terms
     #              pay on their own (as in legged_gym, humanoid-gym, MuJoCo Playground), except swing/lift/step
-    #              terms while the command is ~zero (feet stay down when told to stand)
+    #              terms while the command is ~zero (feet stay down when told to stand). FLAW (juan_v13_scratch, 11M
+    #              steps: a statue): heading, tracking_lat_yaw and gait_contact pay a robot standing still in full
+    #              (2.49/step standing vs 2.58 walking at 0.2 m/s)
+    #   "stepping": as "sum", but heading, tracking_lat_yaw and gait_contact stay x tracking (as in "product"): only
+    #              the stepping terms (STEPPING_TERMS) pay without the speed being met
     reward_mode: str = "product"
     # humanoid-gym's low_speed: along the commanded direction, -2 when moving the wrong way, -1 when slower than half
     # the command, +1.2 within 0.8-1.2x of it, x this weight; only for commands of at least min_command. 0 = off
     low_speed: float = 0.0
+    # Each step's reward is kept at 0 or above (before the fall penalty), as legged_gym's only_positive_rewards: with
+    # low_speed a statue's step can be negative, and a robot paid negative rewards learns to fall to end the episode
+    clip_negative: bool = False
     # Penalty curriculum (Hwangbo et al. 2019, ANYmal): every penalty and the shoves x k_c, which starts at k0 and
     # grows as k_c <- k_c^kd; never the speed objective. (k0, control steps of ONE environment at which k_c reaches
     # 0.9: x n_envs for the whole run). Their k0 = 0.3 "to prevent the initial tendency to stand still". () = off
@@ -253,6 +260,9 @@ class RandomizationConfig:
     reject_unstandable: int = 0
     stand_check_s: float = 1.5              # s the standing check holds home (1.5: some robots that pass it fall within 15 s,
                                             # the same for every policy, Dec 3 tests); 5 for new runs
+    stand_check_from: float = 0.0           # physics difficulty from which reject_unstandable checks (below it
+                                            # every robot stands: 0/60 at 0, 8/60 at 0.2); the check is a 46 ms
+                                            # reset (51 steps) that stalls all workers in lockstep. 0 = always
     joint_resolution: float = 0.0042        # rad: the HTD-35H reports 0-1000 counts over 240 deg
     joint_offset: float = 0.03              # rad: per-servo zero calibration error (+-1.7 deg)
     # --- delays. A new target applies `latency` into a control step, then `action_delay_steps` whole

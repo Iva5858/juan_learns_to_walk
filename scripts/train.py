@@ -29,6 +29,7 @@ from biped_rl.tasks.locomotion import BipedEnv, EnvConfig
 from biped_rl.training.callbacks import (
     AdaptiveLR,
     CurriculumSnapshot,
+    ProgressLine,
     SaveVecNormalize,
     SpeedProbe,
     SpeedRamp,
@@ -40,6 +41,8 @@ from biped_rl.training.guards import RuntimeGuards
 from biped_rl.training.ppo import n_steps_for, new_model
 from biped_rl.training.stages import STAGES, apply_stage, load_curriculum, save_curriculum
 
+# PPO settings a resumed run may change with --ppo (the network and its normalization stay as saved)
+RESUMABLE_PPO = {"ent_coef", "target_kl", "rollout_steps", "batch_size", "n_epochs"}
 
 def parse_value(text):
     """Command-line value: "3" -> 3, "0.5" -> 0.5, "1,2" -> (1, 2), "abc" -> "abc"."""
@@ -110,7 +113,7 @@ def main():
     p.add_argument("--init-std-rad", type=float, help="a new run's starting exploration noise in radians, the same for "
                    "every joint whatever its action range (instead of --log-std-init)")
     p.add_argument("--ppo", nargs="*", default=[], action="extend", metavar="NAME=VALUE",
-                   help="a new run's PPO settings: ent_coef, batch_size, n_epochs, target_kl, rollout_steps (samples per "
+                   help="PPO settings: ent_coef, batch_size, n_epochs, target_kl, rollout_steps (samples per "
                         "update, all workers together; default 36864), ...")
     p.add_argument("--adaptive-lr", type=float, metavar="KL",
                    help="adjust the learning rate after every update to keep PPO's KL near this (rsl_rl: 0.01; x/1.5 "
@@ -150,8 +153,9 @@ def main():
         raise SystemExit("--init-std-rad is for a new run, instead of --log-std-init")
     if args.log_std_init is not None and args.resume:
         raise SystemExit("--log-std-init is for a new run (a resumed run keeps its noise; see --min-std)")
-    if args.ppo and args.resume:
-        raise SystemExit("--ppo is for a new run (a resumed run keeps its PPO settings; --lr still applies)")
+    ppo = {k: parse_value(v) for k, v in (item.split("=") for item in args.ppo)}
+    if args.resume and set(ppo) - RESUMABLE_PPO:
+        raise SystemExit(f"with --resume, --ppo can only change {', '.join(sorted(RESUMABLE_PPO))} (the rest is kept)")
     if args.actor and args.resume:
         raise SystemExit("--actor sets a new network: only for a new run, not with --resume")
     if args.env and args.resume:
@@ -182,11 +186,14 @@ def main():
     if args.resume:
         env = VecNormalize.load(str(Path(args.resume) / "vecnormalize.pkl"), env)
         custom = {"n_steps": n_steps_for(args.n_envs)}  # same samples per update with any worker count
+        if "rollout_steps" in ppo:
+            custom["n_steps"] = max(1, int(ppo["rollout_steps"]) // args.n_envs)
+        custom.update({k: v for k, v in ppo.items() if k != "rollout_steps"})
         if args.lr:
             custom["learning_rate"] = args.lr
         model = PPO.load(Path(args.resume) / "final_model", env=env, device="cpu",
                          tensorboard_log=str(run_dir), custom_objects=custom)
-        print(f"resumed from {args.resume}, learning rate {model.learning_rate}, "
+        print(f"resumed from {args.resume}, learning rate {model.learning_rate}, entropy {model.ent_coef}, "
               f"{args.n_envs} workers x {model.n_steps} steps per update", flush=True)
         if args.stage:
             with torch.no_grad():
@@ -195,7 +202,6 @@ def main():
         load_curriculum(env, Path(args.resume))
     else:
         actor = [int(n) for n in args.actor.split(",")] if args.actor else None
-        ppo = {k: parse_value(v) for k, v in (item.split("=") for item in args.ppo)}
         if args.lr:
             ppo["learning_rate"] = args.lr
         model, env = new_model(cfg, env, tensorboard_log=str(run_dir), actor=actor, log_std_init=args.log_std_init,
@@ -211,6 +217,7 @@ def main():
     curriculum = CurriculumSnapshot()
     callbacks = [
         curriculum,
+        ProgressLine(args.timesteps),
         *([AdaptiveLR(args.adaptive_lr)] if args.adaptive_lr else []),
         TrainingDashboard(cfg, log_details=args.log_details),
         CheckpointCallback(save_freq=max(2_000_000 // args.n_envs, 1),

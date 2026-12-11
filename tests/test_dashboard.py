@@ -167,7 +167,7 @@ def test_shutdown_saves_the_walk_log_and_stops_the_server(tmp_path, monkeypatch)
     assert not thread.is_alive()   # serve_forever returned: the dashboard exits
 
 
-def test_getup_then_walker_hands_over_when_upright(tmp_path):
+def test_getup_then_walker_hands_over_when_upright(tmp_path, monkeypatch):
     """The fake robot is upright, so the getup phase hands over to the walking policy after UP_HOLD_S; a getup
     policy is refused as a walker, and commands wait until it is up."""
     import shutil
@@ -175,6 +175,7 @@ def test_getup_then_walker_hands_over_when_upright(tmp_path):
     from robot import walker as W
     cal = str(tmp_path / "calibration.json")
     robot = Robot(fake.hardware(cal), cal)
+    monkeypatch.setattr(W, "GETUP_STRAIGHTEN_MS", 0)   # straight to the getup policy (the straightening: its own test)
     robot.walker.log_dir = str(tmp_path)
     getups = W.getup_policies()
     if not getups:
@@ -197,6 +198,7 @@ def test_getup_only_keeps_the_getup_policy_standing(tmp_path, monkeypatch):
 
     from robot import walker as W
     monkeypatch.setattr(W, "GETUP_HOLD_S", 0.5)
+    monkeypatch.setattr(W, "GETUP_STRAIGHTEN_MS", 0)
     cal = str(tmp_path / "calibration.json")
     robot = Robot(fake.hardware(cal), cal)
     robot.walker.log_dir = str(tmp_path)
@@ -211,6 +213,34 @@ def test_getup_only_keeps_the_getup_policy_standing(tmp_path, monkeypatch):
     assert not robot.walker.running and "holding" in robot.walker.status
     shutil.rmtree(tmp_path, ignore_errors=True)
 
+
+
+def test_getup_straightens_the_legs_first(tmp_path, monkeypatch):
+    """Get up first drives the legs straight (knees at GETUP_KNEE_DEG) and holds them, as every getup trains from,
+    refusing commands meanwhile; then the getup policy runs."""
+    import shutil
+
+    from robot import walker as W
+    monkeypatch.setattr(W, "GETUP_STRAIGHTEN_MS", 300)
+    monkeypatch.setattr(W, "GETUP_STRAIGHT_HOLD_S", 0.3)
+    cal = str(tmp_path / "calibration.json")
+    robot = Robot(fake.hardware(cal), cal)
+    robot.walker.log_dir = str(tmp_path)
+    getups = W.getup_policies()
+    if not getups:
+        pytest.skip("no getup policy exported (scripts/export_getup.py)")
+    time.sleep(0.5)
+    assert robot.walker.start_getup(getups[0], None) is None
+    assert robot.walker.phase == "straighten" and "straightening" in robot.walker.status
+    assert robot.walker.set_command(0.1, 0, 0)          # refused while straightening
+    time.sleep(0.45)
+    joints = robot.state(fast=True)["joints"]
+    angles = {n: joints[n]["target_deg"] for n in ("left_knee", "right_knee", "left_hip_pitch", "right_ankle")}
+    assert all(abs(a - (W.GETUP_KNEE_DEG if "knee" in n else 0.0)) < 3.0 for n, a in angles.items()), angles
+    time.sleep(0.5)
+    assert robot.walker.phase in ("getup", "hold") and robot.walker.running
+    robot.walker.stop()
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 def _fake_robot(tmp_path, monkeypatch):
     from robot import body

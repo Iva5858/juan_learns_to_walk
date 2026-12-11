@@ -372,17 +372,19 @@ def compute(env, s):
     s.speed_error = abs(err)
     env.episode.speed_err_sum += np.sqrt(err2)
 
-    if w.reward_mode == "sum":
+    if w.reward_mode in ("sum", "stepping"):
         moving = not env.command.standing and (np.hypot(*s.cmd[:2]) >= 0.05 or abs(s.cmd[2]) >= 0.1)
         task = {f.__name__: f(env, s, w) for f in TASK_TERMS}
-        task["tracking_vel"] *= s.tracking
+        gated = ("tracking_vel",) if w.reward_mode == "sum" else tuple(k for k in task if k not in STEPPING_TERMS)
+        for k in gated:
+            task[k] *= s.tracking
         if not moving:
             for k in STEPPING_TERMS:
                 task[k] = 0.0
     elif w.reward_mode == "product":
         task = {f.__name__: s.tracking * f(env, s, w) for f in TASK_TERMS}
     else:
-        raise ValueError(f"reward_mode must be 'product' or 'sum', not {w.reward_mode!r}")
+        raise ValueError(f"reward_mode must be 'product', 'sum' or 'stepping', not {w.reward_mode!r}")
     task.update({f.__name__: f(env, s, w) for f in FREE_RUN_TERMS})
     pen = {f.__name__: f(env, s, w) for f in PENALTY_TERMS}
     s.recovering = (env.episode.t - env.episode.last_push < 1.0
@@ -395,4 +397,7 @@ def compute(env, s):
     if w.penalty_curriculum:
         env.curriculum.penalty_steps += 1
         penalty *= curriculums.penalty_factor(env)
-    return (w.alive + sum(task.values())) * float(np.exp(-penalty)), task, pen, penalty
+    reward = (w.alive + sum(task.values())) * float(np.exp(-penalty))
+    if w.clip_negative:
+        reward = max(reward, 0.0)
+    return reward, task, pen, penalty

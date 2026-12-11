@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fine-tune a walking policy, export it for the robot and judge it against where it started.
-#   1. train: the base recipe below (the servo model measured on the robot, 0.3 m/s shoves, straighter
+#   1. train: the base recipe below (the servo model fitted on the robot: kp 30, 4.3 rad/s, 3.2 Nm, braking, since Dec 10; 0.3 m/s shoves, straighter
 #      walking, hardware limits these servos meet) plus any train.py options given after the name;
 #   2. export the final and the best model to robot/policies/ (each checked against the simulator);
 #   3. walk test (scripts/analysis/walk_test.py) of FROM, the final and the best model, with a KEEP / NOT
@@ -24,7 +24,7 @@ mkdir -p "$(dirname "$REPORT")"
 
 echo "=== $(date +%H:%M) 1/3 train runs/$NAME from $FROM ($STEPS steps)"
 python scripts/train.py --run-name "$NAME" --stage pushes --resume "$FROM" --timesteps "$STEPS" --lr 1e-4 \
-    --robot kp=30 \
+    --robot kp=30 no_load_speed=4.3 stall_torque=3.2 overspeed_brake=1 \
     --randomization push_velocity=0.3 action_delay_steps=3,4 \
     --command straight_prob=0.5 \
     --reward heading=2.0 tracking_lat_yaw=1.0 path_offset=4.0 \

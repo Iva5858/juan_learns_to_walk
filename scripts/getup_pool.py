@@ -25,7 +25,14 @@ def init_worker(args):
     saved = json.loads((run / "getup.json").read_text())
     start = {"side_deg": args["side_deg"], "joint_rad": args["joint_rad"], "any_heading": True,
              "knee_min_deg": saved.get("start", {}).get("knee_min_deg")}
-    env = GetUpEnv(config(8.0, args["physics_from"] or None).to_dict(), saved["weights"], start)
+    cfg = config(8.0, args["physics_from"] or None)
+    run_cfg = json.loads((run / "config.json").read_text())
+    cfg.robot.model_path = run_cfg["robot"]["model_path"]   # the getup run's model and its joint slack
+    for k in ("backlash", "joint_play_scale"):
+        if k in run_cfg["randomization"]:
+            v = run_cfg["randomization"][k]
+            setattr(cfg.randomization, k, tuple(v) if isinstance(v, list) else v)
+    env = GetUpEnv(cfg.to_dict(), saved["weights"], start)
     norm = VecNormalize.load(str(run / "vecnormalize.pkl"), DummyVecEnv([lambda: env]))
     norm.training = False
     W.update(env=env, model=PPO.load(run / "final_model", device="cpu"), norm=norm, stand_for=args["stand_for"])

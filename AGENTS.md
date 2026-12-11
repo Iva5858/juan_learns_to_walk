@@ -72,6 +72,12 @@ the shove test, and writes `runs/logs/<name>_report.txt`.
 - **Sim-to-real.** Test on the measured servos (`cfg.use_measured_servos()`, the analysis scripts' default) and on
   randomized physics (`--physics-from runs/v7/juan_v7_13_straight`). A policy that only works on the nominal robot
   (e.g. getup_20: 20/20 nominal, 0/20 randomized) is suspect on hardware.
+- **Train on the real (fitted) servos, the same model the tests use:** `--robot kp=30 no_load_speed=4.3 stall_torque=3.2
+  overspeed_brake=1` and the 60-80 ms delay (`action_delay_steps=3,4`, or `nominal_delay_range=3,4` when randomization
+  is off). `RobotConfig`'s defaults are the datasheet's (5.8 rad/s, 3.43 Nm, no braking): faster than Juan's servos.
+  Walkers trained on them looked fine because a normal gait stays below the servos' top speed; the speed run
+  (v7_54, Dec 10) went 0.51 m/s on the datasheet servos and fell within 3 s on the fitted ones. `scripts/finetune.sh`
+  includes them since Dec 10; scripts that build their own command must add them.
 - **Exports are verified.** `export_policy.py` / `export_getup.py` check that the numpy network matches PyTorch and that
   the robot's own `Controller` reproduces the simulator's observations step by step (to ~1e-7). If they fail, don't
   bypass them: the robot would see different inputs than training.

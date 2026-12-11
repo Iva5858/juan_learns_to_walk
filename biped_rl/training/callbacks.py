@@ -564,3 +564,30 @@ class AdaptiveLR(BaseCallback):
 
     def _on_step(self):
         return True
+
+
+class ProgressLine(BaseCallback):
+    """One plain line per update in the console: steps done of the total, speed over the last update, finish time."""
+
+    def __init__(self, total):
+        super().__init__()
+        self.total, self.t0, self.last = int(total), None, None
+
+    def _on_training_start(self):
+        import time
+        self.start_steps = self.num_timesteps
+        self.t0 = self.last = (time.time(), self.num_timesteps)
+
+    def _on_rollout_end(self):
+        import time
+        now, steps = time.time(), self.num_timesteps
+        rate = (steps - self.last[1]) / max(now - self.last[0], 1e-9)
+        self.last = (now, steps)
+        done = steps - self.start_steps
+        left = max(self.total - done, 0) / max(rate, 1e-9)
+        eta = time.strftime("%H:%M", time.localtime(now + left))
+        print(f">>> {done / 1e6:6.2f}M of {self.total / 1e6:g}M steps ({100 * done / self.total:4.1f}%) · "
+              f"{rate:,.0f} steps/s · done ~{eta}", flush=True)
+
+    def _on_step(self):
+        return True

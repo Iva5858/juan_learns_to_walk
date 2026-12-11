@@ -512,7 +512,9 @@ class BipedEnv(gym.Env):
         if cfg.randomization.enabled:
             for _ in range(max(1, cfg.randomization.reject_unstandable)):
                 events.randomize_physics(self)
-                if not cfg.randomization.reject_unstandable or self.can_stand(cfg.randomization.stand_check_s):
+                rc = cfg.randomization
+                skip = rc.physics_curriculum and self.curriculum.difficulty < rc.stand_check_from
+                if not rc.reject_unstandable or skip or self.can_stand(rc.stand_check_s):
                     break
         else:
             events.set_nominal_physics(self)
