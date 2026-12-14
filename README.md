@@ -4,23 +4,26 @@ Reinforcement learning for **Juan**, a 43 cm, 8-servo biped. The policy is train
 
 > **Note:** this is a personal research project, developed in the open and changing often: the `dev` branch is work in progress, and results and policies are tested only on this one robot. Running a policy on other hardware is at your own risk. Issues and questions are welcome, but there is no support. Code under Apache 2.0, robot design and policies under CC BY-NC 4.0 (see [NOTICE](NOTICE)).
 
-**Status (November 2026):** Juan walks on the real robot at ~0.2 m/s, turns and survives moderate shoves; it falls when stopped dead from fast walking (the dashboard eases the speed down). No current policy walks backward or sideways. **[owner: confirm which policy this is on the robot today]** Getting up from lying face down works in the simulator; the first getup policies (`juan_getup_20`, `juan_getup_23`) failed on the robot. **[owner: confirm, and whether `juan_getup_36_rand` has been tried on the robot]**
+**Status (December 2026):** Juan walks on the real robot at 0.15–0.17 m/s with the walk policy, turns on command and survives moderate shoves; it falls when stopped dead from fast walking (the dashboard eases the speed down). The speed policy runs at 0.32 m/s on average on the robot (0.45 m/s at its fastest, Dec 11) but fell in 8 of 9 runs, 1–4 s after starting. No current policy walks backward or sideways. Getting up from lying face down works in the simulator but not yet on the robot (`juan_getup_20`, `juan_getup_23` in November, `juan_getup_42_settle` in 2 tries on Dec 11).
 
-The robot offers one policy per role; the roles are named in [robot/policies/roles.json](robot/policies/roles.json) (set with `python scripts/policies.py <role> <name>`). The current roles:
+The robot offers one policy per role; the roles are named in [robot/policies/roles.json](robot/policies/roles.json) (set with `python scripts/policies.py <role> <name>`). The current roles (simulator numbers on the servo model fitted to the robot, see the table below):
 
 | Role | Policy | In the simulator | On the robot |
 |---|---|---|---|
-| walk (preselected) | `juan_v7_31_takeover36_best` | walk test: 0.236 m/s at commands of 0.4 m/s and up; shove falls 12 → 7 against its start, `juan_v7_28_takeover_best` | **[owner: confirm]** |
-| speed | `juan_v11r_pay15_best` | the free run (below): 0.315 m/s on the measured servos with 0/12 falls; 0.230 m/s with 2/12 falls on randomized robots | **[owner: confirm]** |
-| getup | `juan_getup_36_rand` | up 20/20 on the nominal robot and 19/20 on randomized robots; then the walk role, `juan_v7_31_takeover36_best`, kept it standing 11/20 (randomized robots; no nominal-robot number for it). With `juan_v7_28_takeover_best` instead: 20/20 nominal, 10/20 randomized | **[owner: confirm]** |
+| walk (preselected) | `juan_v7_49_straight` | 0.25 m/s at full forward command; turns at the commanded rate (±0.4 rad/s); falls on 2 of 8 robots with randomized physics at half strength | 0.15–0.17 m/s forward (Dec 9) |
+| speed | `juan_v7_55_speed_fitted_at5M` | 0.40 m/s, no falls on the nominal robot; falls on 6 of 8 randomized robots; does not steer | 0.32 m/s average, 0.45 m/s peak; fell in 8 of 9 runs (Dec 11) |
+| follow | `juan_v7_42_quick_best` | the walker the camera's Follow mode uses | |
+| getup | `juan_getup_42_settle` | up 20/20 on nominal and on randomized robots; handed over to the walk policy as on the robot, standing at 10 s in 4/30 | never up in 2 tries (Dec 11) |
 
-The simulator numbers come from the run reports in `runs/logs/` (not in git). **[owner: confirm which policies ship]** In git, `checkpoints/` holds the full training state of `juan_v7_12b_pushes_best` and `juan_v7_13_straight` (the straightest walk on hardware), to fine-tune from. How each fine-tune was made: [docs/training.md](docs/training.md#fine-tune-recipes).
+Next for the speed role, not yet tried on the robot: `juan_v7_58_speed_steer` (Dec 12; trained on randomized physics with 60–100 ms delay, then with steering). In the simulator: 0.39 m/s, steers at ±0.4 rad/s without falling, and falls on 2 of 8 randomized robots, as often as the walk policy.
+
+The simulator numbers come from the run reports in `runs/logs/` (not in git). In git, `checkpoints/` holds the full training state of `juan_v7_12b_pushes_best` and `juan_v7_13_straight` (the straightest walk on hardware), to fine-tune from. How each fine-tune was made: [docs/training.md](docs/training.md#fine-tune-recipes).
 
 | | |
 |---|---|
 | Size, weight | 43 cm tall, 1627 g weighed with batteries (the parts list: [docs/hardware.md](docs/hardware.md)) |
 | Legs | 4 joints each: hip roll, hip pitch, knee, ankle |
-| Servos | 8 × Hiwonder HTD-35H serial bus servos (3.4 Nm, 5.8 rad/s at 11.1 V), all on one BusLinker USB board |
+| Servos | 8 × Hiwonder HTD-35H serial bus servos (datasheet: 3.4 Nm, 5.8 rad/s at 11.1 V; fitted to the robot's logs: 3.2 Nm, 4.3 rad/s, 70–90 ms from command to motion), all on one BusLinker USB board |
 | Computer | Raspberry Pi 4, policy at 50 Hz |
 | Sensors | LSM9DS1 IMU (accelerometer + gyro), servo angle readback, Pi camera |
 | Power | 3S LiPo for the servos, a separate pack for the Pi |
