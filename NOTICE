@@ -6,7 +6,8 @@ This product includes software developed by Isaac Velez as part of
 Juan biped robot. Redistributions of this software or of works derived from it
 must keep this NOTICE file (Apache License 2.0, section 4(d)).
 
-The robot design (the model and meshes in juan/) and the trained policies
+The robot design (the print files, parts lists and build guide in hardware/, and
+the models and meshes in juan/ and biped_v7_mujoco/) and the trained policies
 (checkpoints/ and robot/policies/) are licensed separately, under the Creative
 Commons Attribution-NonCommercial 4.0 International license
 (LICENSES/CC-BY-NC-4.0.txt): they may be used and adapted for non-commercial

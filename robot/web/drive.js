@@ -312,7 +312,7 @@ function tick(now) {
 // ---- vitals: what matters while walking ----
 const lvl = (v, warn, bad) => !has(v) ? '' : v >= bad ? 'bad' : v >= warn ? 'warn' : '';
 function vitals(S) {
-  const m = S.imu, w = S.walker, p = S.pi || {}, lim = S.limits || {servo_temp: 60, pi_temp: 75};
+  const m = S.imu, w = S.walker, p = S.pi || {}, lim = S.limits || {servo_temp: 75, pi_temp: 75};
   const tilt = m ? Math.hypot(m.lean_forward, m.lean_right) : null;
   if (m) {
     const roll = Math.max(-60, Math.min(60, m.lean_right)), pitch = Math.max(-45, Math.min(45, m.lean_forward));

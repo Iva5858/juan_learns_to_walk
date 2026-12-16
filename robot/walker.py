@@ -21,7 +21,7 @@ import time
 import numpy as np
 
 from robot.imu import tilt_deg, tilted
-from robot.joints import BY_NAME, COUNTS_PER_DEG, NAMES, STRAIGHT
+from robot.joints import BY_NAME, COUNTS_PER_DEG, NAMES, STAND, STRAIGHT
 from robot.policy import Controller, Policy
 
 TILT_RELAX_DEG = 40
@@ -173,6 +173,9 @@ class Walker:
             return f"not upright (tilted {lean:.0f} deg)"
         home = policy.meta["home"]
         far = [n for n, q, h in zip(NAMES, sensors["q"], home) if abs(math.degrees(q - h)) > START_TOLERANCE_DEG]
+        if far and np.any(home):  # from the standing pose too (STAND: where walkers settle, and Home's pose)
+            if all(abs(math.degrees(q) - STAND[n]) <= START_TOLERANCE_DEG for n, q in zip(NAMES, sensors["q"])):
+                far = []
         if far:
             pose = "Straight" if not np.any(home) else "Home"
             return f"not at its start pose ({', '.join(far)}): press {pose} first"

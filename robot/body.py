@@ -14,11 +14,11 @@ from collections import deque
 from types import SimpleNamespace
 
 from robot.imu import tilt_deg
-from robot.joints import BY_ID, BY_NAME, CAL_FILE, HOME, NAMES, SQUAT, STRAIGHT, Calibration
+from robot.joints import BY_ID, BY_NAME, CAL_FILE, NAMES, SQUAT, STAND, STRAIGHT, Calibration
 from robot.personality import Personality
 from robot.walker import Walker
 
-SERVO_TEMP_LIMIT = 60   # deg C: a servo this hot is relaxed and locked
+SERVO_TEMP_LIMIT = 75   # deg C: a servo this hot is relaxed and locked (the servo's own cutoff: 85)
 PI_TEMP_LIMIT = 75      # deg C: the Pi this hot relaxes every servo
 COOL_MARGIN = 5         # unlock once this many degrees below the limit
 SLOW_EVERY = 8          # bus passes between temperature / voltage / torque reads (one servo per pass)
@@ -182,7 +182,7 @@ class Robot:
             why = self._why_no_squat()
             if why is None:
                 self.message = "Shutting down: squatting"
-                for pose, ms in ((HOME, SHUTDOWN_MS[0]), (SQUAT, SHUTDOWN_MS[1])):
+                for pose, ms in ((STAND, SHUTDOWN_MS[0]), (SQUAT, SHUTDOWN_MS[1])):
                     why = self.pose(pose, ms)
                     if why:
                         break
@@ -264,7 +264,7 @@ class Robot:
                 self.pose(STRAIGHT, BOOT_MS[0], _boot=True)
                 time.sleep(BOOT_MS[0] / 1000 + 0.5)
                 self.message = "Boot: crouching to home"
-                self.pose(HOME, BOOT_MS[1], _boot=True)
+                self.pose(STAND, BOOT_MS[1], _boot=True)
                 time.sleep(BOOT_MS[1] / 1000)
                 self.message = "Boot done: holding home"
             finally:

@@ -1,34 +1,65 @@
 # Juan learns to walk
 
-Reinforcement learning for **Juan**, a 43 cm, 8-servo biped. The policy is trained in MuJoCo with PPO and runs on the real robot's Raspberry Pi, steered from a web dashboard.
+**Juan is a 43 cm, 1.6 kg two-legged robot that I designed, 3D-printed and taught to walk with reinforcement
+learning, for about $500–600 in parts.** It learns in MuJoCo with PPO, and the trained network runs on the robot's
+Raspberry Pi, steered from a web page. Everything is here: the print files and parts list, the simulator and the
+training pipeline, the trained policies and the code that runs on the robot.
 
-> **Note:** this is a personal research project, developed in the open and changing often: the `dev` branch is work in progress, and results and policies are tested only on this one robot. Running a policy on other hardware is at your own risk. Issues and questions are welcome, but there is no support. Code under Apache 2.0, robot design and policies under CC BY-NC 4.0 (see [NOTICE](NOTICE)).
+<p align="center">
+  <img src="docs/media/juan_walk.gif" alt="Juan walking on a lab table next to a tape measure" width="480">
+</p>
 
-**Status (December 2026):** Juan walks on the real robot at 0.15–0.17 m/s with the walk policy, turns on command and survives moderate shoves; it falls when stopped dead from fast walking (the dashboard eases the speed down). The speed policy runs at 0.32 m/s on average on the robot (0.45 m/s at its fastest, Dec 11) but fell in 8 of 9 runs, 1–4 s after starting. No current policy walks backward or sideways. Getting up from lying face down works in the simulator but not yet on the robot (`juan_getup_20`, `juan_getup_23` in November, `juan_getup_42_settle` in 2 tries on Dec 11).
+<p align="center">
+  <a href="https://github.com/Iva5858/juan_learns_to_walk/releases/latest"><img src="docs/media/juan_thumbnail.jpg" alt="Juan: the project video" width="480"></a><br>
+  <sub>The project video (8 min): the build, training, the first steps, shoves, rice, following people, top speed. Download it from the latest release.</sub>
+</p>
 
-The robot offers one policy per role; the roles are named in [robot/policies/roles.json](robot/policies/roles.json) (set with `python scripts/policies.py <role> <name>`). The current roles (simulator numbers on the servo model fitted to the robot, see the table below):
+| | |
+|---|---|
+| **On the real robot** | walks at 0.15–0.17 m/s with the everyday walk policy and turns on command; the speed policy reached 0.45 m/s over its fastest second (0.32 m/s average) |
+| **Robot** | 8 Hiwonder HTD-35H bus servos, Raspberry Pi 4, LSM9DS1 IMU, Pi camera; 43 cm, 1627 g with batteries |
+| **Cost** | $614 in parts at December 2026 prices ([hardware/](hardware/)) |
+| **Training** | 287 training runs, about 10 billion simulated steps (about 6 years of walking), about 250 hours on one laptop, CPU only |
+| **Sim-to-real** | walked on the robot on the first try (Oct 23, 2026). The servo model is fitted to the robot's own walking logs, and every policy trains on randomized physics, servo delay and shoves |
+| **Also** | getting up from lying face down (works in the simulator, not yet on the robot), following a person with the camera, reacting to faces, gestures and dance routines |
+
+## What's in this repository
+
+| | |
+|---|---|
+| **Build one** | [hardware/](hardware/): parts to buy with prices, parts to print (STL), assembly and wiring; then [docs/bringup.md](docs/bringup.md), from first power-on to walking |
+| **Train** | [biped_rl/](biped_rl/) and [scripts/](scripts/): the MuJoCo task, the fitted servo model, domain randomization, PPO (Stable-Baselines3), export to numpy with a step-by-step check against the simulator. Guide: [docs/training.md](docs/training.md) |
+| **Run on the robot** | [robot/](robot/): numpy only on the Pi; safety rules (temperature, joint limits, tilt, link timeouts), the web dashboard, calibration, camera modes. Guide: [docs/robot.md](docs/robot.md) |
+| **Trained policies** | [robot/policies/](robot/policies/) (ready for the robot) and [checkpoints/](checkpoints/) (full training state, to fine-tune from) |
+| **What was learned** | [docs/video_notes.md](docs/video_notes.md) (the biggest failures and their fixes, in order), [docs/experiments-2026-11.md](docs/experiments-2026-11.md), [CHANGELOG.md](CHANGELOG.md) |
+
+## Current policies
+
+The robot offers one policy per role, named in [robot/policies/roles.json](robot/policies/roles.json) (set with
+`python scripts/policies.py <role> <name>`). Simulator numbers are on the servo model fitted to the robot.
 
 | Role | Policy | In the simulator | On the robot |
 |---|---|---|---|
 | walk (preselected) | `juan_v7_49_straight` | 0.25 m/s at full forward command; turns at the commanded rate (±0.4 rad/s); falls on 2 of 8 robots with randomized physics at half strength | 0.15–0.17 m/s forward (Dec 9) |
-| speed | `juan_v7_55_speed_fitted_at5M` | 0.40 m/s, no falls on the nominal robot; falls on 6 of 8 randomized robots; does not steer | 0.32 m/s average, 0.45 m/s peak; fell in 8 of 9 runs (Dec 11) |
-| follow | `juan_v7_42_quick_best` | the walker the camera's Follow mode uses | |
-| getup | `juan_getup_42_settle` | up 20/20 on nominal and on randomized robots; handed over to the walk policy as on the robot, standing at 10 s in 4/30 | never up in 2 tries (Dec 11) |
+| speed | `juan_v7_55_speed_fitted_at5M` | 0.40 m/s, no falls on the nominal robot; falls on 6 of 8 randomized robots; does not steer | 0.32 m/s average, 0.45 m/s over the fastest second; fell in 8 of 9 runs (Dec 11) |
+| follow | `juan_v7_42_quick_best` | the walker the camera's Follow mode uses | follows at about 1 m |
+| getup | `juan_getup_42_settle` | up 20/20 on nominal and on randomized robots; standing at 10 s after the walk policy takes over in 4/30 | never up in 2 tries (Dec 11) |
 
-Next for the speed role, not yet tried on the robot: `juan_v7_58_speed_steer` (Dec 12; trained on randomized physics with 60–100 ms delay, then with steering). In the simulator: 0.39 m/s, steers at ±0.4 rad/s without falling, and falls on 2 of 8 randomized robots, as often as the walk policy.
-
-The simulator numbers come from the run reports in `runs/logs/` (not in git). In git, `checkpoints/` holds the full training state of `juan_v7_12b_pushes_best` and `juan_v7_13_straight` (the straightest walk on hardware), to fine-tune from. How each fine-tune was made: [docs/training.md](docs/training.md#fine-tune-recipes).
+Known limits: no current policy walks backward or sideways on the robot; it can fall when stopped dead from fast
+walking (the dashboard eases the speed down). Next for the speed role, not yet tried on the robot:
+`juan_v7_58_speed_steer` (0.39 m/s in the simulator, steers, falls on 2 of 8 randomized robots).
 
 | | |
 |---|---|
-| Size, weight | 43 cm tall, 1627 g weighed with batteries (the parts list: [docs/hardware.md](docs/hardware.md)) |
 | Legs | 4 joints each: hip roll, hip pitch, knee, ankle |
-| Servos | 8 × Hiwonder HTD-35H serial bus servos (datasheet: 3.4 Nm, 5.8 rad/s at 11.1 V; fitted to the robot's logs: 3.2 Nm, 4.3 rad/s, 70–90 ms from command to motion), all on one BusLinker USB board |
+| Servos | 8 × Hiwonder HTD-35H (datasheet: 3.4 N·m, 5.8 rad/s at 11.1 V; fitted to the robot's logs: 3.2 N·m, 4.3 rad/s, 70–90 ms from command to motion), all on one BusLinker USB board |
 | Computer | Raspberry Pi 4, policy at 50 Hz |
 | Sensors | LSM9DS1 IMU (accelerometer + gyro), servo angle readback, Pi camera |
-| Power | 3S LiPo for the servos, a separate pack for the Pi |
+| Power | 3S LiPo for the servos, a separate 3S pack for the Pi |
 
----
+> A personal project, shared as is: results and policies are tested on this one robot. Running a policy on other
+> hardware is at your own risk; calibrate and go through [docs/bringup.md](docs/bringup.md) first. Issues and
+> questions are welcome ([CONTRIBUTING.md](CONTRIBUTING.md)); to reach me directly, see [Contact](#contact).
 
 ## Quick start
 
@@ -90,7 +121,7 @@ See [docs/training.md](docs/training.md) for the servo model, observations, comm
 
 ## The real robot
 
-Everything in [robot/](robot/) runs on the Raspberry Pi and needs only `pyserial`, `smbus2` and `numpy`, not the training stack: `python3 -m robot.dashboard` serves a web page to calibrate, monitor and drive Juan. Details in [docs/robot.md](docs/robot.md); the parts in [docs/hardware.md](docs/hardware.md); setup and first power-on, step by step, in [docs/bringup.md](docs/bringup.md).
+Everything in [robot/](robot/) runs on the Raspberry Pi and needs only `pyserial`, `smbus2` and `numpy`, not the training stack: `python3 -m robot.dashboard` serves a web page to calibrate, monitor and drive Juan. Details in [docs/robot.md](docs/robot.md); the parts, assembly and wiring in [hardware/](hardware/); setup and first power-on, step by step, in [docs/bringup.md](docs/bringup.md).
 
 ---
 
@@ -108,16 +139,32 @@ Everything in [robot/](robot/) runs on the Raspberry Pi and needs only `pyserial
 | [robot/](robot/) | Runs on the Pi, numpy only: hardware and safety, the dashboard ([web/](robot/web/)), the policy loop; [fake.py](robot/fake.py) and [sim.py](robot/sim.py) stand in for the hardware |
 | [robot/policies/](robot/policies/) | Exported policies (`*.npz`; `getup/` for getup); [roles.json](robot/policies/roles.json) names the one per role that the dashboard offers and `deploy_pi.sh` copies |
 | [juan/](juan/) | The model: Onshape export (`robot.xml`, `scene.xml`, meshes in `assets/`) and the RL-ready `rl_robot.xml` / `rl_scene.xml` |
+| [biped_v7_mujoco/](biped_v7_mujoco/) | The current design's model (generative-design legs), built by `scripts/model/build_v7.py` from its CAD export; the gestures are checked on it |
+| [hardware/](hardware/) | Build your own: parts list with prices ([bom.csv](hardware/bom.csv)), printed parts ([printed_parts.csv](hardware/printed_parts.csv), [stl/](hardware/stl/)), assembly, wiring |
 | [tests/](tests/) | `pytest`: run before every commit (CI runs ruff and pytest on every push) |
-| [docs/](docs/) | [training.md](docs/training.md), [robot.md](docs/robot.md), [hardware.md](docs/hardware.md), [bringup.md](docs/bringup.md), [runs.md](docs/runs.md), [camera-stabilization.md](docs/camera-stabilization.md), [experiments-2026-11.md](docs/experiments-2026-11.md) |
+| [docs/](docs/) | [training.md](docs/training.md), [robot.md](docs/robot.md), [bringup.md](docs/bringup.md), [runs.md](docs/runs.md), [camera-stabilization.md](docs/camera-stabilization.md), [experiments-2026-11.md](docs/experiments-2026-11.md), [video_notes.md](docs/video_notes.md) |
 | [AGENTS.md](AGENTS.md) | For AI agents and contributors: the project's rules, conventions and where things stand |
+
+---
+
+## Contact
+
+Juan was designed, built and trained by **Isaac Velez** (M.S. in AI at Columbia, concentrating in robotics and
+perception) for Robotics Studio (MECE 4611) at Columbia, Fall 2026. To ask about the robot, building one or working
+together:
+
+- Email: [iv2303@columbia.edu](mailto:iv2303@columbia.edu)
+- LinkedIn: [linkedin.com/in/isaac-velez](https://www.linkedin.com/in/isaac-velez)
+- Website: [isaac-velez.com](https://isaac-velez.com) (the project page: [isaac-velez.com/projects/9](https://isaac-velez.com/projects/9))
+
+Bugs and build questions are best as GitHub issues, so the answers help the next builder.
 
 ---
 
 ## License
 
 - **Code** (everything except the two items below): [Apache License 2.0](LICENSE). Use it in your own projects, commercial or not; keep the [NOTICE](NOTICE) file with any copy you distribute, so the credit stays.
-- **Robot design** (`juan/`: the model and meshes) and **trained policies** (`checkpoints/`, `robot/policies/`): [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt). Use and adapt them for non-commercial purposes with credit; ask for commercial use.
+- **Robot design** (`hardware/`: print files, parts lists, build guide; `juan/` and `biped_v7_mujoco/`: the models and meshes) and **trained policies** (`checkpoints/`, `robot/policies/`): [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt). Use and adapt them for non-commercial purposes with credit; ask for commercial use.
 
 Everything is provided as is, without warranty and without support. If you use this work, please cite it ([CITATION.cff](CITATION.cff), or "Cite this repository" on GitHub).
 

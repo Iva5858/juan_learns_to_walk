@@ -3,8 +3,8 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
-      - id: check-added-large-files   # meshes and policies are added on purpose; videos and runs are not
-        args: ["--maxkb=8000"]
+      - id: check-added-large-files   # meshes, print files (up to 22 MB: the TPU helmet) and policies are added on purpose; videos and runs are not
+        args: ["--maxkb=23000"]
       - id: check-merge-conflict
       - id: detect-private-key
   - repo: https://github.com/astral-sh/ruff-pre-commit

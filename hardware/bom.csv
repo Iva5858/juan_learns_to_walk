@@ -1,0 +1,28 @@
+category,item,spec,qty_on_robot,unit_price_usd,line_total_usd,buy_as,pack_qty,pack_price_usd,packs_needed,cost_to_buy_usd,unit_low_usd,unit_high_usd,price_basis,source,notes
+Actuators,Hiwonder HTD-35H serial bus servo,"35 kg.cm at 11.1 V, 0-240 deg, PH2.0 3-pin; comes with plastic horns, 20 cm lead, screws",8,29.99,239.92,single,1,29.99,8,239.92,29.99,38.99,looked up Dec 2026,ozrobotics.com HTD-35H $29.99; robotshop (ca) $38.99,"4 per leg: hip roll, hip pitch, knee, ankle"
+Actuators,"Aluminium 25T servo disc horn, M3",replaces the stock horns (main + assistant per servo),16,2.5,40.0,10-pack,10,25.0,2,50.0,1.5,4.4,estimate (not looked up),single 25T M3 aluminium horns seen at about $4.40 on eBay; packs are cheaper,price paid not recorded; any 25T M3 aluminium disc horn fits
+Actuators,"M3 pan-head screw for the horns, about 6.6 mm",4 per horn,64,0.06,3.84,100-pack,100,6.0,1,6.0,0.03,0.15,estimate (not looked up),,
+Compute and sensors,Raspberry Pi 4 Model B,4 GB assumed (RAM size not recorded),1,100.0,100.0,single,1,100.0,1,100.0,55.0,124.99,looked up Dec 2026,"raspberry.tips official US list $100 for 4 GB (Oct 2026, after the 2026 price rises); $55 at launch",$55-75 before the 2026 price rises
+Compute and sensors,micro SD card 32 GB,,1,8.0,8.0,single,1,8.0,1,8.0,5.0,12.0,estimate (not looked up),,
+Compute and sensors,Raspberry Pi Camera Module V2.1,"8 MP IMX219, ribbon included",1,25.0,25.0,single,1,25.0,1,25.0,20.0,48.0,estimate (not looked up),"seen at GBP 15.51 (RS UK), GBP 24.50 (RobotShop UK), $48 (SparkFun)",
+Compute and sensors,Adafruit LSM9DS1 9-DOF IMU (3387),,1,22.5,22.5,single,1,22.5,1,22.5,19.95,26.56,looked up Dec 2026,adafruit.com $22.50,
+Compute and sensors,"STEMMA QT to female sockets cable, 150 mm",IMU to Pi header,1,1.0,1.0,single,1,1.0,1,1.0,0.95,2.0,estimate (not looked up),,
+Compute and sensors,Stick-on heatsinks for the Pi,,1,3.0,3.0,set,1,3.0,1,3.0,2.0,6.0,estimate (not looked up),,
+Audio,INMP441 I2S MEMS microphone module,,1,4.8,4.8,5-pack,5,23.99,1,23.99,3.0,8.0,looked up Dec 2026,newegg 5-pack $23.99,
+Audio,Adafruit MAX98357A I2S amplifier (3006),,1,5.95,5.95,single,1,5.95,1,5.95,5.95,7.5,looked up Dec 2026,adafruit.com $5.95; SparkFun version $7.50,
+Audio,"Speaker 20 x 30 mm, 8 ohm, 1.5 W",uxcell type,1,4.0,4.0,single,1,4.0,1,4.0,3.2,8.0,estimate (not looked up),similar Soberton SP-3020 about EUR 3.20 at DigiKey,
+Power,"LiPo 3S 2200 mAh, XT60 (servos)",,1,21.99,21.99,single,1,21.99,1,21.99,16.3,25.99,looked up Dec 2026,Motion RC Admiral 2200 mAh 3S XT60 $21.99,
+Power,"LiPo 3S 650 mAh, XT30 (Pi)",,1,12.29,12.29,single,1,12.29,1,12.29,11.45,17.49,looked up Dec 2026,Pyrodrone Tattu 650 mAh 3S XT30 $12.29,
+Power,LM2596 buck regulator module,Pi battery to 5.1 V,1,2.62,2.62,2-pack,2,5.24,1,5.24,1.79,3.7,looked up Dec 2026,newegg JacobsParts 2-pack $5.24,
+Power,Hiwonder BusLinker V2.2 (TTL/USB servo debug board),servo bus + servo power,1,15.99,15.99,single,1,15.99,1,15.99,4.89,15.99,looked up Dec 2026,ozrobotics TTL/USB debugging board $15.99; OpenELAB $4.89,
+Wiring,"XT60 female pigtail, 14 AWG",,1,3.0,3.0,single,1,3.0,1,3.0,2.0,5.0,estimate (not looked up),,
+Wiring,"XT30 female pigtail, 18 AWG",,1,2.5,2.5,single,1,2.5,1,2.5,1.5,4.0,estimate (not looked up),,
+Wiring,USB-A to USB-C cable (cut for the Pi power),,1,5.0,5.0,single,1,5.0,1,5.0,3.0,8.0,estimate (not looked up),,
+Wiring,"USB-A to mini-USB cable, 15 cm (BusLinker)",,1,4.0,4.0,single,1,4.0,1,4.0,3.0,7.0,estimate (not looked up),,
+Wiring,"Servo-lead wire, heat-shrink, Dupont jumpers and housings","lead splices, mic and IMU jumpers",1,8.0,8.0,assorted,1,8.0,1,8.0,5.0,12.0,estimate (not looked up),,
+Fasteners,M2 brass heat-set insert (McMaster 94180A307),,63,0.392,24.7,100-pack,100,39.19,1,39.19,0.05,0.392,looked up Dec 2026,zoro.com 94180A307 100-pack $39.19; generic M2 insert + screw kits about $5,high end = the McMaster part in the BOM
+Fasteners,"M2 x 8 socket-head screw, stainless","shells, sole, tray, shelf, Pi, IMU, camera, regulator",60,0.45,27.0,100-pack,100,44.99,1,44.99,0.05,0.45,looked up Dec 2026,zoro.com M2 x 8 SHCS 100-pack $44.99,count from BOM v7; the v10 leg bottom screws may add a few
+Fasteners,M2 x 12 socket-head screw,debug-board holder,3,0.5,1.5,few,3,1.5,1,1.5,0.1,0.5,estimate (not looked up),,
+Consumables,"Double-sided tape, cable ties, foam strip, glue","soles, cable routing, battery padding, amp holder",1,6.0,6.0,assorted,1,6.0,1,6.0,4.0,10.0,estimate (not looked up),,
+Printed parts,PLA filament for the parts on the robot,847 g (see 02),1,19.48,19.48,1 kg spool,1,22.99,1,22.99,16.94,30.5,looked up Dec 2026,Bambu US store PLA Basic $22.99 (refill $19.99); MatterHackers $35.99,
+Printed parts,TPU 95A filament for the soles,46 g (see 02),1,1.95,1.95,1 kg spool,1,41.99,1,41.99,1.75,2.6,looked up Dec 2026,Bambu US store TPU 95A HF $41.99 (sale $37.79),

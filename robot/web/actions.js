@@ -5,6 +5,7 @@ import {$, R, call, esc, onState} from './core.js';
 
 const SHOWN = new Set(['gesture', 'gesture/stop', 'playful', 'faces', 'emotions', 'follow', 'listen', 'voice', 'mic_test', 'sound', 'say', 'volume', 'spin',
                        'boot', 'pose']);
+const BPM_GESTURES = new Set(['dance', 'routine', 'bird_routine']);   // robot/gestures.py BPM
 let built = false;
 
 export function build(root) {
@@ -13,7 +14,7 @@ export function build(root) {
     <div class="card"><h3>Gestures <span class="sub" id="aStatus"></span></h3>
       <div class="sub">From Home, standing still; each one checked in the simulator.</div>
       <div class="row" id="aGestures"></div>
-      <div class="row"><label class="sub">Dance BPM <input id="aBpm" type="number" min="70" max="120" step="5" value="100"></label>
+      <div class="row"><label class="sub">Dance BPM (Dance, routines) <input id="aBpm" type="number" min="70" max="120" step="5" value="100"></label>
         <button class="danger small" id="aStopGesture">Stop gesture</button></div>
       <div class="row"><button id="aSpin" title="A full turn in place while walking, then a bounce">Victory spin</button>
         <span class="sub">while the walking policy runs</span></div></div>
@@ -36,7 +37,7 @@ export function build(root) {
   </div>`;
   $('aGestures').onclick = e => {
     const g = e.target.dataset.g;
-    if (g) call('gesture', g === 'dance' ? {name: g, bpm: +$('aBpm').value} : {name: g});
+    if (g) call('gesture', BPM_GESTURES.has(g) ? {name: g, bpm: +$('aBpm').value} : {name: g});
   };
   $('aStopGesture').onclick = () => call('gesture/stop');
   $('aSpin').onclick = () => call('spin');

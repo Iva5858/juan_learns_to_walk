@@ -32,6 +32,16 @@ BY_NAME = {j[0]: j for j in JOINTS}
 BY_ID = {j[1]: j for j in JOINTS}
 HOME = {j[0]: j[4] for j in JOINTS}
 STRAIGHT = {j[0]: 0.0 for j in JOINTS}
+# Where the robot stands still (dashboard Home, end of boot, start of shutdown): the pose the walking policy settles
+# into on a stand command, not HOME. HOME (the simulator's, which policies act around) leaves the centre of mass ~4
+# deg from tipping backward, and Juan sat back on his heels there (Dec 14 2026); the walker dropped into this pose
+# as soon as it started. Measured in simulation: juan_v7_49_straight, fitted servos, 6 starts, stand command,
+# joint angles averaged over 1 s after 2 s, left and right averaged (hip roll: legs ~9 deg outward); ankles then
+# 0.5 deg further toes-up. Held still (no policy) on the nominal sim robot it stands with the torso's centre of mass
+# up to 8 mm behind the model's or 4 mm ahead (HOME: 3 mm behind, 12 ahead). The window is narrow: each 0.5 deg of
+# ankle moves it ~4 mm. Still sitting back on the robot: ankles -0.5 deg at a time; tipping forward: +0.5.
+STAND = {n: {"hip_roll": 9.0, "hip_pitch": -26.5, "knee": 59.5, "ankle": -33.0}[n.split("_", 1)[1]] for n in NAMES}
+STAND.update(right_hip_roll=-9.0)  # + = leg inward on the right
 # The shutdown squat: knees 100 deg, hip and ankle -50 (feet stay flat, as the home crouch). In simulation it
 # lowers the centre of mass from 23 to 19 cm at ~0.15-0.2x stall torque; relaxed there, the robot still tips
 # over (peak body contact 3.3x body weight, vs 4.2x relaxing at home): hold or harness it.

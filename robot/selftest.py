@@ -214,8 +214,15 @@ def imu():
 def camera():
     print("\n5. Camera")
     out = run(["rpicam-hello", "--list-cameras"]) or run(["libcamera-hello", "--list-cameras"]) or ""
-    report("PASS" if "imx219" in out.lower() else "FAIL", "camera detected (IMX219, v2.1)",
-           "" if "imx219" in out.lower() else "check the ribbon (contacts facing the right way) and the CSI port")
+    if not out:   # rpicam-apps not installed (apt --no-install-recommends): ask picamera2 itself
+        try:
+            from picamera2 import Picamera2
+            out = " ".join(str(c.get("Model", "")) for c in Picamera2.global_camera_info())
+        except Exception:
+            out = ""
+    model = next((m for m in ("imx219", "imx708", "imx477", "ov5647") if m in out.lower()), None)
+    report("PASS" if model else "FAIL", "camera detected", model.upper() if model else
+           "check the ribbon (contacts facing the right way) and the CSI port")
     from robot.camera import Camera
     if not Camera.available:
         report("FAIL", "picamera2", "sudo apt install python3-picamera2")

@@ -1,0 +1,17 @@
+part,qty,grams_each,material,infill,stl_files,weight_from
+"pelvis v6 (eyelets, M3)",1,264.76,PLA,25 % gyroid,5_pelvis_v6_M3.stl,sliced weight (BOM v7)
+lattice head cover v2,1,59.2,PLA,25 % gyroid,9_head_cover_lattice_v2.stl,sliced weight (BOM v7)
+head tray v4,1,50.56,PLA,25 % gyroid,7_head_tray_v4.stl,sliced weight (BOM v7)
+head shelf v4,1,43.54,PLA,25 % gyroid,8_head_shelf_v4.stl,sliced weight (BOM v7)
+slide battery door,1,12.67,PLA,25 % gyroid,6_slide_door.stl,sliced weight (BOM v7)
+debug-board holder,1,9.13,PLA,25 % gyroid,10_debug_board_holder.stl,sliced weight (BOM v7)
+amp holder (11),1,3.0,PLA,25 % gyroid,11_amp_holder.stl,estimate
+1a hip inboard (GD),2,24.6,PLA,25 % gyroid,"1a_hip_inboard_GD_v10_LEFT.stl, R1a_hip_inboard_GD_v10_RIGHT.stl",sliced weight (BOM v7)
+1b hip outboard (GD),2,31.59,PLA,25 % gyroid,"1b_hip_outboard_GD_v10_LEFT.stl, R1b_hip_outboard_GD_v10_RIGHT.stl",sliced weight (BOM v7)
+"2a thigh inboard (GD, M3)",2,23.88,PLA,25 % gyroid,"2a_thigh_inboard_GD_v11_M3_LEFT.stl, R2a_thigh_inboard_GD_v11_M3_RIGHT.stl",sliced weight (BOM v7)
+"2b thigh outboard (GD, M3)",2,28.64,PLA,25 % gyroid,"2b_thigh_outboard_GD_v11_M3_LEFT.stl, R2b_thigh_outboard_GD_v11_M3_RIGHT.stl",sliced weight (BOM v7)
+"3a shin inboard (GD, M3)",2,23.48,PLA,25 % gyroid,"3a_shin_inboard_GD_v11_M3_LEFT.stl, R3a_shin_inboard_GD_v11_M3_RIGHT.stl",sliced weight (BOM v7)
+"3b shin outboard (GD, M3)",2,28.38,PLA,25 % gyroid,"3b_shin_outboard_GD_v11_M3_LEFT.stl, R3b_shin_outboard_GD_v11_M3_RIGHT.stl",sliced weight (BOM v7)
+foot (4_ankle_foot),2,41.74,PLA,25 % gyroid,"4_ankle_foot_LEFT_v4_M3.stl, R4_ankle_foot_RIGHT_v4_M3.stl",sliced weight (BOM v7)
+rolled sole v4,2,23.18,TPU 95A,,"4s_sole_v4_rolled_TPU_LEFT.stl, R4s_sole_v4_rolled_TPU_RIGHT.stl",sliced weight (BOM v7)
+TPU helmet (optional),1,44,TPU 95A,8 % gyroid,12_tpu_helmet_TPU_optional.stl,slicer estimate

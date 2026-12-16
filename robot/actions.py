@@ -11,7 +11,7 @@ extra results.
 import time
 from dataclasses import dataclass, field
 
-from robot.joints import BY_NAME, HOME, STRAIGHT
+from robot.joints import BY_NAME, STAND, STRAIGHT
 
 
 @dataclass
@@ -114,7 +114,7 @@ def boot(robot):
 @action("pose", "Pose", "poses", name=str, ms=(int, 2500))
 def pose(robot, name, ms):
     """All joints to a named pose: straight or home."""
-    return robot.pose({"straight": STRAIGHT, "home": HOME}[name], ms)
+    return robot.pose({"straight": STRAIGHT, "home": STAND}[name], ms)
 
 
 @action("move", "Move joint", "calibration", joint=Joint, deg=float, ms=(int, 300))

@@ -6,8 +6,10 @@ authors:
     family-names: Velez
 type: software
 license: Apache-2.0
-date-released: 2026-10-25
-version: 0.8.0
+date-released: 2026-12-15
+version: 1.0.0
+repository-code: "https://github.com/Iva5858/juan_learns_to_walk"
+abstract: "Juan, a 43 cm, 1.6 kg, 8-servo 3D-printed biped that learns to walk in MuJoCo with PPO and runs the trained policy on a Raspberry Pi: print files and parts list, simulator, servo model fitted to the robot, training pipeline, trained policies and robot code."
 keywords:
   - reinforcement learning
   - bipedal locomotion
