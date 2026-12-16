@@ -28,7 +28,7 @@ Forward speed (−0.15 m/s up to a speed curriculum's top), sideways speed (±0.
 Speed is measured along the target heading (the start heading, turned only as commanded), so walking in circles earns nothing. A landing above 3× body weight, or a joint forced past 1.3× servo speed while the servo pushes back hard, ends the episode like a fall ("broke").
 
 ## Randomized every episode
-Servo strength and speed (one battery-voltage draw, ±5% per servo), stiffness and damping ±30%, 0–1° gear slack, ±1.7° zero error; 25–59 ms of action delay and sensor readings up to a step old; 1.65–2.25 kg with extra torso mass, CoM shift; IMU tilt bias ±2.5°, gyro bias, servo buzz on the gyro; floor friction 0.35–0.8 and slopes up to 3°; a perturbed, already-moving start; and shoves.
+Servo strength and speed (one battery-voltage draw, ±5% per servo), stiffness and damping ±30%, 0–1° gear slack, ±1.7° zero error; 60–80 ms of action delay as trained since Dec 10 (`action_delay_steps=3,4`, which `scripts/finetune.sh` sets; the config's default is 25–59 ms) and sensor readings up to a step old; each part's mass ±10 %, the whole robot up to 15 % heavier than its 1627 g and the torso up to 25 %, CoM shift; IMU tilt bias ±2.5°, gyro bias, servo buzz on the gyro; floor friction 0.35–0.8 and slopes up to 3°; a perturbed, already-moving start; and shoves.
 
 ## Training stages
 Each stage is its own run that resumes the previous one (`--stage` and `--resume`); curriculum levels carry over in `curriculum.json`.

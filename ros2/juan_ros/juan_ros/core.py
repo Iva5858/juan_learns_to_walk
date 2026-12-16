@@ -102,12 +102,12 @@ def diagnostics(robot):
                                                     "id": j.get("id")}))
     imu_ok = s.get("imu") is not None and not s.get("imu_error")
     out.append(("juan/imu", 0 if imu_ok else 2, "ok" if imu_ok else str(s.get("imu_error") or "no reading"),
-                {k: v for k, v in (s.get("imu_stats") or {}).items() if not isinstance(v, (list, dict))}))
+                {k: v for k, v in (s.get("imu_stats") or {}).items() if not isinstance(v, list | dict)}))
     pi = s.get("pi") or {}
     t = pi.get("temp")
     out.append(("juan/pi", 2 if s.get("pi_hot") else 1 if t is not None and t >= PI_TEMP_LIMIT - 5 else 0,
                 "too hot: servos relaxed" if s.get("pi_hot") else "ok",
-                {k: v for k, v in pi.items() if not isinstance(v, (list, dict))}))
+                {k: v for k, v in pi.items() if not isinstance(v, list | dict)}))
     w = s.get("walker") or {}
     out.append(("juan/walker", 0, str(w.get("status")), {k: w.get(k) for k in ("running", "policy", "phase", "link_s")}))
     return out
