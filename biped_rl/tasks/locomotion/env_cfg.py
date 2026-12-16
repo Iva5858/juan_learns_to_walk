@@ -231,8 +231,8 @@ class RandomizationConfig:
                                             # scripts/model/postprocess_onshape.py): dusty to clean and matte
     floor_tilt_deg: float = 3.0             # slope, as tilted gravity
     # --- body. Each part x mass_scale, then the whole robot x total_mass_scale, then the torso (battery,
-    # Pi, wiring: a heavy, high torso is the hard case) x torso_mass_scale. The model is 1627 g (weighed,
-    # Nov 7); the scales apply to that.
+    # Pi, wiring: a heavy, high torso is the hard case) x torso_mass_scale. The current model is 1694 g
+    # (biped_v7_mujoco, weighed Nov 17; juan/ is 1627 g, Nov 7); the scales apply to the model's own mass.
     mass_scale: tuple = (0.9, 1.1)          # per part (and its inertia)
     total_mass_scale: tuple = (1.0, 1.15)   # whole robot
     torso_mass_scale: tuple = (1.0, 1.25)   # torso only

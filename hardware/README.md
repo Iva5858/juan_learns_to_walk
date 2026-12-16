@@ -1,6 +1,6 @@
 # Build your own Juan
 
-Juan is 43 cm tall and weighs 1627 g with batteries. It is made of 8 bus servos, a Raspberry Pi 4, an IMU, a camera
+Juan is 43 cm tall and weighs 1694 g with batteries. It is made of 8 bus servos, a Raspberry Pi 4, an IMU, a camera
 and about 850 g of printed PLA. This page lists what to buy, what to print and how it goes together. After that,
 [docs/bringup.md](../docs/bringup.md) takes the robot from first power-on to walking, step by step.
 
@@ -78,9 +78,9 @@ in GitHub's 3D viewer: [juan_full_robot.stl](juan_full_robot.stl).
   5–8, each in the order hip roll, hip pitch, knee, ankle.
 - **Heat-set the inserts** into the shells with a soldering iron before closing them around a servo.
 - **Soles:** screwed under the printed feet.
-- **Mass matters:** the simulator's robot weighs 1627 g. A build much heavier or lighter, or with its weight
-  elsewhere, should be weighed and the model updated (`scripts/model/postprocess_onshape.py --total-mass`) before
-  training on it.
+- **Mass matters:** the simulator's robot weighs 1694 g (weighed by groups, Nov 17). A build much heavier or
+  lighter, or with its weight elsewhere, should be weighed and the model updated (the weights in
+  `biped_v7_mujoco/measured_weights.json`, then `scripts/model/build_v7.py`) before training on it.
 
 ## Wiring
 

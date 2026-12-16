@@ -17,7 +17,7 @@ training pipeline, the trained policies and the code that runs on the robot.
 | | |
 |---|---|
 | **On the real robot** | walks at 0.15–0.17 m/s with the everyday walk policy and turns on command; the speed policy reached 0.45 m/s over its fastest second (0.32 m/s average) |
-| **Robot** | 8 Hiwonder HTD-35H bus servos, Raspberry Pi 4, LSM9DS1 IMU, Pi camera; 43 cm, 1627 g with batteries |
+| **Robot** | 8 Hiwonder HTD-35H bus servos, Raspberry Pi 4, LSM9DS1 IMU, Pi camera; 43 cm, 1694 g with batteries |
 | **Cost** | $614 in parts at December 2026 prices ([hardware/](hardware/)) |
 | **Training** | 287 training runs, about 10 billion simulated steps (about 6 years of walking), about 250 hours on one laptop, CPU only |
 | **Sim-to-real** | walked on the robot on the first try (Oct 23, 2026). The servo model is fitted to the robot's own walking logs, and every policy trains on randomized physics, servo delay and shoves |
