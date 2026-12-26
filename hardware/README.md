@@ -9,6 +9,7 @@ and about 850 g of printed PLA. This page lists what to buy, what to print and h
 | [bom.csv](bom.csv) | Every bought part: quantity, unit price, pack sizes, low and high prices seen, where each price came from |
 | [printed_parts.csv](printed_parts.csv) | Every printed part on the robot: quantity, sliced weight, material, infill, STL file |
 | [stl/](stl/) | The print files (24 STL, in millimetres) and the print settings |
+| [stl_pre_diet/](stl_pre_diet/) | The first design's solid leg shells and closed head cover, before the generative-design diet (13 STL; untested with the current parts) |
 | [juan_full_robot.stl](juan_full_robot.stl) | The whole robot as one mesh, for a look in GitHub's 3D viewer (not for printing) |
 
 The editable CAD is not published, only the STLs. The simulation models are in [juan/](../juan/) (the October
