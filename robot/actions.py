@@ -87,6 +87,34 @@ def shutdown(robot):
     return {"log": log}
 
 
+def is_real(robot):
+    """The robot's own hardware (the fake and simulated ones have a world)."""
+    return getattr(robot.hw, "world", None) is None
+
+
+@action("poweroff", "Power off Juan", "system", danger=True,
+        confirm="Power off Juan? The policy stops and its log is saved, the robot squats down and every servo "
+                "relaxes (hold it or keep it in the harness), the walk logs are copied to the computer if it is on "
+                "the network, then the Pi turns off. Wait for its green light to stop before unplugging.")
+def poweroff(robot):
+    """Shut down as the dashboard's Shut down, copy the walk logs to the computer (robot/power.py) if it is
+    reachable, then power the Pi off. On the fake or simulated robot: shut down only, nothing is powered off."""
+    from robot import power
+    log = robot.shutdown()
+    if not is_real(robot):
+        exit_dashboard = getattr(robot, "exit_dashboard", None)
+        if exit_dashboard:
+            exit_dashboard()
+        return {"log": log, "copied": False, "powering_off": False,
+                "note": "fake or simulated robot: dashboard shut down, logs not copied, nothing powered off"}
+    copied, note = power.copy_logs(robot.walker.log_dir, power.log_target())
+    error = power.can_poweroff()
+    if error:
+        return f"{note}; {error}"
+    power.poweroff()
+    return {"log": log, "copied": copied, "powering_off": True, "note": note}
+
+
 @action("relax", "Relax", "system", joint=(Joint, None))
 def relax(robot, joint):
     """Torque off: every servo, or one joint."""

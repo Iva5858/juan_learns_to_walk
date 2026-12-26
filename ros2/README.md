@@ -91,6 +91,10 @@ ros2 bag record /joint_states /imu/data /cmd_vel /juan/status    # a walk, for l
 ```
 The web dashboard is still on `http://<robot>:8000`.
 
+To start it at every boot and power off from the page (Status tab → Power off Juan, which copies the walk logs to
+the computer first if it is on the network): `./scripts/pi_autostart.sh --ros <user>@<your-mac>.local:<repo>/robot/logs/`
+on the Pi, once, after the workspace is built ([docs/robot.md](../docs/robot.md)).
+
 ## Also in the package
 * `juan_bridge` + `launch/llm.launch.py`: the same topics for a robot running the plain dashboard, over its HTTP API
   (no change on the robot at all).

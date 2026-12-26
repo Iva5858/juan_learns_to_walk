@@ -174,7 +174,8 @@ def serve(port):
         try:
             return ThreadingHTTPServer(("0.0.0.0", port), Handler)
         except OSError:
-            raise SystemExit(f"Port {port} is busy: stop any other servo script first (Ctrl+C in its window).") from None
+            raise SystemExit(f"Port {port} is busy: stop any other servo script first (Ctrl+C in its window; if Juan starts at "
+                             "boot, sudo systemctl stop juan).") from None
 
 
 def main():

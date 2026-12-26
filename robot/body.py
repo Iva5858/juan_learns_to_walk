@@ -168,7 +168,11 @@ class Robot:
         (its loop saves it on the way out: waited for), gestures stop, face greeting and voice listening
         close; the robot goes to home and down into the deep squat (SQUAT), then every servo relaxes, always:
         also when the squat can't be done (fallen, a servo missing, locked or uncalibrated) or fails. Returns
-        the walk log saved, if any."""
+        the walk log saved, if any. Called again after it with every servo still relaxed (the page's Power off,
+        then the service stopping), it only relaxes: a robot sitting in the squat is not stood up again."""
+        if getattr(self, "shut_down", False) and not any(s.get("torque") for s in self.servo.values()):
+            self.relax()
+            return None
         was_walking = self.walker.running
         try:
             self.personality.stop()
@@ -191,6 +195,7 @@ class Robot:
                     time.sleep(SHUTDOWN_MS[2] / 1000)
         finally:
             self.relax()
+        self.shut_down = True
         self.message = "Dashboard shut down: squatted, servos relaxed" if why is None else \
             f"Dashboard shut down: servos relaxed (no squat: {why})"
         return self.walker.stats.get("log") if was_walking else None

@@ -30,7 +30,10 @@ export function build(root) {
           x &gt; 0, nose down y &gt; 0, turning left z &gt; 0.</div></details></div>
     <div class="card"><h3>Voice, faces, camera</h3><div class="kv" id="sExtras"></div></div>
     <div class="card"><h3>System</h3>
-      <div class="row"><button class="danger" id="sShutdown">Shut down dashboard</button></div>
+      <div class="row"><button class="danger" id="sPowerOff">Power off Juan</button>
+        <button class="danger" id="sShutdown">Shut down dashboard</button></div>
+      <div class="sub"><b>Power off Juan:</b> as below, then copies the walk logs to the computer if it is on the network,
+        then turns the Pi off. Unplug once its green light has stopped.</div>
       <div class="sub">Stops the walking policy and saves its log, stops gestures, faces and voice, squats down
         (~4 s) and relaxes every servo, then exits the dashboard. Relaxed, it can still tip over: hold it or keep the
         harness on. Fallen, it relaxes at once. Start it again on the Pi: <kbd>python3 -m robot.dashboard</kbd>.</div>
@@ -40,6 +43,10 @@ export function build(root) {
     $('sShutNote').textContent = 'Squatting, then relaxing…';
     const r = await call('shutdown');
     if (!r.error) $('sShutNote').textContent = 'Dashboard shut down' + (r.log ? `; walk log saved: ${r.log}` : '') + '.';
+  };
+  $('sPowerOff').onclick = async () => {
+    const r = await call('poweroff');
+    if (!r.error) $('sShutNote').textContent = (r.powering_off ? 'Powering off. ' : 'Dashboard shut down. ') + (r.note || '') + (r.log ? `; walk log: ${r.log}` : '') + '.';
   };
   $('sZeroGyro').onclick = () => call('cal/zero_gyro');
   $('sLevel').onclick = () => call('cal/imu_level');
