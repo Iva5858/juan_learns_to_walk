@@ -1,11 +1,23 @@
 """The session clip (train.py --video session, scripts/analysis/session_video.py): driven like the dashboard on the
 nominal robot and randomized ones, captioned."""
+import mujoco
 import numpy as np
+import pytest
 
 from biped_rl.tasks.locomotion import EnvConfig
 from biped_rl.training import callbacks
 
 
+def can_render():
+    """An OpenGL context: missing on some CI machines (GitHub's macos-15 runners: CGLError invalid pixel format)."""
+    try:
+        mujoco.Renderer(mujoco.MjModel.from_xml_string("<mujoco/>"), 8, 8).close()
+        return True
+    except Exception:
+        return False
+
+
+@pytest.mark.skipif(not can_render(), reason="no OpenGL context on this machine")
 def test_session_films_every_robot_with_captions_and_reports_endings(monkeypatch):
     monkeypatch.setattr(callbacks, "SESSION_SCRIPT", ((0.0, 0.0), (0.2, 0.3), (0.6, None)))
     cfg = EnvConfig()
